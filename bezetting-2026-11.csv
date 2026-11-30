@@ -26,3 +26,4 @@ meting_lokaal,meting_utc,opgehaald_utc,dag,uur,minuut,locatie_id,locatie,vrij,ca
 2026-11-29T10:20,2026-11-29T09:20:43.000Z,2026-11-29T09:23:15.668Z,zo,10,20,f1807d7c-176c-44f2-8fbc-a09b18c5aa69,P+R Magistratenlaan ('s-Hertogenbosch),115,133,13.5,true,false
 2026-11-29T12:50,2026-11-29T11:50:40.000Z,2026-11-29T11:54:36.260Z,zo,12,50,f1807d7c-176c-44f2-8fbc-a09b18c5aa69,P+R Magistratenlaan ('s-Hertogenbosch),106,133,20.3,true,false
 2026-11-29T19:11,2026-11-29T18:11:17.000Z,2026-11-29T18:14:49.628Z,zo,19,11,f1807d7c-176c-44f2-8fbc-a09b18c5aa69,P+R Magistratenlaan ('s-Hertogenbosch),107,133,19.5,true,false
+2026-11-30T01:35,2026-11-30T00:35:40.000Z,2026-11-30T00:44:33.625Z,ma,1,35,f1807d7c-176c-44f2-8fbc-a09b18c5aa69,P+R Magistratenlaan ('s-Hertogenbosch),127,133,4.5,true,false

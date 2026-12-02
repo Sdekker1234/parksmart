@@ -1,6 +1,6 @@
 // AI-zoeken in de browser: het model draait in semantic-worker.js, de vooraf berekende vectoren
 // komen uit data/semantic.json en data/semantic.bin. Pas geladen als de gebruiker daar ja op zegt.
-import { createSemanticEngine, decodeIndex } from './semantic.js';
+import { createSemanticEngine, decodeIndex, decodeHead } from './semantic.js';
 
 const CONSENT_KEY = 'parksmart-ai-model';
 
@@ -39,10 +39,20 @@ export function createBrowserSemantic() {
     });
   }
 
+  // De getrainde laag is een extraatje: ontbreekt hij, dan werkt het AI-zoeken gewoon met alleen gelijkenis
+  async function loadHead() {
+    try {
+      const [m, b] = await Promise.all([fetch(new URL('../data/intent.json', import.meta.url)), fetch(new URL('../data/intent.bin', import.meta.url))]);
+      if (!m.ok || !b.ok) return null;
+      return decodeHead(await m.json(), await b.arrayBuffer());
+    } catch {
+      return null;
+    }
+  }
   async function loadIndex() {
-    const [m, b] = await Promise.all([fetch(new URL('../data/semantic.json', import.meta.url)), fetch(new URL('../data/semantic.bin', import.meta.url))]);
+    const [m, b, head] = await Promise.all([fetch(new URL('../data/semantic.json', import.meta.url)), fetch(new URL('../data/semantic.bin', import.meta.url)), loadHead()]);
     if (!m.ok || !b.ok) throw new Error('De AI-zoeklijst is niet gevonden.');
-    return decodeIndex(await m.json(), await b.arrayBuffer());
+    return decodeIndex(await m.json(), await b.arrayBuffer(), head);
   }
   async function loadModel(onProgress) {
     await call('load', {}, onProgress);

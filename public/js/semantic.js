@@ -28,6 +28,7 @@ export const THRESHOLDS = {
   sureTop: 0.85, // vanaf hier (en sureGap) zoeken we bij één zaak of plek direct; anders eerst vragen
   sureGap: 0.25,
   placeOverCategory: 0.04, // een losse zaak wint van een soort zaak als hij duidelijk beter past
+  nameSure: 0.9, // lijkt de vraag zo sterk op de naam van een zaak of plek, dan gaat die naam voor
 };
 
 // ---------- Opslag van de vectoren: per vector een schaal (float32) en de waarden als int8 ----------
@@ -54,11 +55,73 @@ export function encodeIndex(vectors, dims) {
   return buf;
 }
 
-export function decodeIndex(meta, buf) {
+export function decodeIndex(meta, buf, head = null) {
   const n = meta.items.length;
   const dims = meta.dims;
   if (buf.byteLength !== n * 4 + n * dims) throw new Error('Vectorbestand past niet bij de lijst met items');
-  return { meta, items: meta.items, dims, scales: new Float32Array(buf, 0, n), q: new Int8Array(buf, n * 4, n * dims) };
+  const index = { meta, items: meta.items, dims, scales: new Float32Array(buf, 0, n), q: new Int8Array(buf, n * 4, n * dims) };
+  if (head && head.dims === dims) {
+    index.head = head;
+    index.catSet = new Set(meta.items.filter((it) => it.k === 'c').map((it) => it.cat));
+  }
+  return index;
+}
+
+// ---------- Onze eigen getrainde laag (scripts/train-intent.js) ----------
+// Een kleine classifier bovenop het taalmodel: uit de betekenisvector van een vraag een kans per soort
+// zaak in Den Bosch, plus de kans dat er geen bestemming in zit. Net als bij Teachable Machine blijft het
+// grote model zelf hetzelfde; alleen deze laag is met onze eigen voorbeelden getraind.
+// Opslag: per soort een beginwaarde (float32), een schaal (float32) en de gewichten als int8.
+export const NONE_CLASS = 'GEEN';
+export function encodeHead(W, B, K, dims) {
+  const buf = new ArrayBuffer(K * 8 + K * dims);
+  const bias = new Float32Array(buf, 0, K);
+  const scales = new Float32Array(buf, K * 4, K);
+  const q = new Int8Array(buf, K * 8, K * dims);
+  for (let k = 0; k < K; k++) {
+    const r = quantize(W.subarray(k * dims, (k + 1) * dims));
+    bias[k] = B[k];
+    scales[k] = r.scale;
+    q.set(r.q, k * dims);
+  }
+  return buf;
+}
+export function decodeHead(meta, buf) {
+  const K = meta.classes.length;
+  const dims = meta.dims;
+  if (buf.byteLength !== K * 8 + K * dims) throw new Error('Bestand van de getrainde laag past niet bij de lijst met soorten');
+  return { ...meta, K, bias: new Float32Array(buf, 0, K), scales: new Float32Array(buf, K * 4, K), q: new Int8Array(buf, K * 8, K * dims) };
+}
+// Kans per soort zaak (som 1), voor één genormaliseerde vraagvector
+export function classify(head, qvec) {
+  const { K, dims, bias, scales, q, temperature = 1 } = head;
+  const z = new Float32Array(K);
+  let max = -Infinity;
+  for (let k = 0; k < K; k++) {
+    let s = 0;
+    const off = k * dims;
+    for (let d = 0; d < dims; d++) s += q[off + d] * qvec[d];
+    z[k] = (bias[k] + s * scales[k]) / temperature;
+    if (z[k] > max) max = z[k];
+  }
+  let sum = 0;
+  for (let k = 0; k < K; k++) sum += z[k] = Math.exp(z[k] - max);
+  for (let k = 0; k < K; k++) z[k] /= sum;
+  return z;
+}
+// Beste en op één na beste soort volgens de getrainde laag (alleen soorten die nu in de AI-index staan)
+export function headTop(index, probs) {
+  const { head, catSet } = index;
+  let best = null;
+  let second = null;
+  for (let k = 0; k < head.K; k++) {
+    const name = head.classes[k];
+    if (name !== NONE_CLASS && !catSet.has(name)) continue;
+    const c = { name, p: probs[k] };
+    if (!best || c.p > best.p) [second, best] = [best, c];
+    else if (!second || c.p > second.p) second = c;
+  }
+  return { best, second };
 }
 
 // Gelijkenis van de vraag met elk item (vectoren zijn genormaliseerd, dus het inproduct is de cosinus)
@@ -78,7 +141,37 @@ const round = (x) => Math.round(x * 1000) / 1000;
 
 // Wat bedoelt de bestuurder? Eén zaak, een soort zaak, een bekende plek, of niets dat erop lijkt.
 // Uitkomst: { kind: 'place'|'category'|'landmark'|'none', score, confident, ... }
-export function interpret(index, scores, { limit = 4 } = {}) {
+export function interpret(index, scores, { limit = 4, probs = null } = {}) {
+  const nn = interpretSimilarity(index, scores, { limit });
+  if (!probs || !index.head) return nn;
+  // Met de getrainde laag: die beslist welke soort zaak (of "weet ik niet"), behalve als de vraag
+  // duidelijk de naam van één zaak of bekende plek is. Twijfelt de laag, dan blijft het bij de gelijkenis.
+  const { items } = index;
+  let nameHit = -1;
+  for (let i = 0; i < items.length; i++) if (items[i].k !== 'c' && scores[i] > nameHit) nameHit = scores[i];
+  if (nameHit >= THRESHOLDS.nameSure) return { ...nn, how: 'gelijkenis' };
+  const { best, second } = headTop(index, probs);
+  const t = index.head.thresholds;
+  // 'gelijkenis-eerst': heeft de gelijkenis al een antwoord, dan blijft dat; de laag helpt alleen als de
+  // gelijkenis "weet ik niet" zegt. 'training-eerst': de laag beslist (behalve bij een duidelijke naam).
+  if (index.head.order === 'gelijkenis-eerst' && nn.kind !== 'none') return { ...nn, how: 'gelijkenis', p: round(best.p) };
+  const extra = { how: 'training', p: round(best.p), second: second ? { name: second.name, p: round(second.p) } : null };
+  if (best.name === NONE_CLASS) {
+    if (best.p >= t.none) return { kind: 'none', score: nn.score, gap: nn.gap, confident: false, ...extra };
+    return { ...nn, how: 'gelijkenis', p: round(best.p) };
+  }
+  if (best.p < t.min) return { ...nn, how: 'gelijkenis', p: round(best.p) };
+  const confident = best.p >= t.sure;
+  const inCat = [];
+  for (let i = 0; i < items.length; i++) if (items[i].k === 'p' && items[i].cat === best.name) inCat.push([i, scores[i]]);
+  inCat.sort((a, b) => b[1] - a[1]);
+  const place = (i) => ({ ...items[i], score: round(scores[i]) });
+  const base = { score: nn.score, gap: nn.gap, confident, ...extra };
+  if (inCat.length === 1) return { kind: 'place', ...base, place: place(inCat[0][0]), alternatives: [], category: best.name };
+  return { kind: 'category', ...base, category: best.name, phrase: null, count: inCat.length, candidates: inCat.slice(0, limit).map(([i]) => place(i)) };
+}
+
+function interpretSimilarity(index, scores, { limit = 4 } = {}) {
   const { items } = index;
   const catBest = new Map(); // soort zaak -> beste score (via zijn woorden)
   const placeScore = new Map(); // zaak-id -> score
@@ -187,7 +280,8 @@ export function createSemanticEngine({ loadIndex, loadModel, supported = () => t
     const query = aiQuery(text) || String(text);
     const qvec = await embed(query);
     const scores = scoreAll(index, qvec);
-    return { query, ...interpret(index, scores) };
+    const probs = index.head ? classify(index.head, qvec) : null;
+    return { query, ...interpret(index, scores, { probs }) };
   }
 
   return {
@@ -196,6 +290,6 @@ export function createSemanticEngine({ loadIndex, loadModel, supported = () => t
     onStatus: (fn) => listeners.add(fn),
     enable,
     match,
-    info: () => index?.meta ?? null,
+    info: () => (index ? { ...index.meta, head: index.head ? { classes: index.head.K - 1, trainedAt: index.head.trainedAt, counts: index.head.counts, metrics: index.head.metrics } : null } : null),
   };
 }

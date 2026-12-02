@@ -117,3 +117,26 @@ export const CAT_PHRASES = {
   Bezienswaardigheid: ['bezienswaardigheid', 'iets bekijken in de stad'],
   Toerisme: ['vvv', 'toeristische informatie'],
 };
+
+// Details uit OpenStreetMap in gewone woorden. Gebruikt in de AI-index (een zaak met cuisine=sushi
+// krijgt "sushi" in zijn tekst) en als trainingsvoorbeelden (scripts/train-intent.js).
+export const CUISINE_NL = {
+  pizza: ['pizza'], friture: ['friet', 'patat'], asian: ['aziatisch eten'], cafetaria: ['cafetaria'], coffee_shop: ['koffie'], sandwich: ['broodjes'], burger: ['hamburgers'], italian: ['italiaans eten', 'pasta'], kebab: ['kebab', 'döner'], sushi: ['sushi'], snackbar: ['snacks'], french: ['frans eten'], greek: ['grieks eten', 'gyros'], chicken: ['kip', 'chicken wings'], regional: ['brabants eten'], fish: ['vis', 'kibbeling'], mediterranean: ['mediterraan eten'], japanese: ['japans eten'], turkish: ['turks eten'], lunch: ['lunch'], thai: ['thais eten'], ice_cream: ['ijs'], chinese: ['chinees eten'], wok: ['wok'], spanish: ['spaans eten', 'tapas'], bubble_tea: ['bubble tea'], surinamese: ['surinaams eten', 'roti'], indonesian: ['indonesisch eten', 'rijsttafel'], steak: ['steak'], vlaai: ['vlaai'], arab: ['arabisch eten', 'falafel'], seafood: ['zeevruchten', 'mosselen'], breakfast: ['ontbijt'], indian: ['indiaas eten', 'curry'], afghan: ['afghaans eten'], grill: ['grill', 'spareribs'], mexican: ['mexicaans eten', 'taco’s'], tosti: ['tosti'], shawarma: ['shoarma'], shoarma: ['shoarma'], ramen: ['ramen'], pasta: ['pasta'], tapas: ['tapas'], argentinian: ['argentijns eten'], barbecue: ['barbecue'], cantonese: ['kantonees eten'], loaded_fries: ['loaded fries'], egyptian: ['egyptisch eten'], flemish: ['vlaams eten'], diner: ['diner'], bread: ['brood'],
+};
+export const SPORT_NL = {
+  soccer: ['voetbal'], football: ['voetbal'], tennis: ['tennis'], padel: ['padel'], fitness: ['fitness'], swimming: ['zwemmen'], field_hockey: ['hockey'], archery: ['handboogschieten'], skateboard: ['skaten'], gymnastics: ['turnen'], running: ['hardlopen'], boxing: ['boksen'], yoga: ['yoga'], basketball: ['basketbal'], billiards: ['biljarten'], golf: ['golf'], rowing: ['roeien'], climbing: ['klimmen', 'boulderen'], pilates: ['pilates'], spinning: ['spinning'], zumba: ['zumba'], kickboxing: ['kickboksen'], cycling: ['wielrennen'], baseball: ['honkbal'], ice_skating: ['schaatsen'], equestrian: ['paardrijden'], handball: ['handbal'], athletics: ['atletiek'], rugby: ['rugby'], bmx: ['bmx'], motocross: ['motorcross'], squash: ['squash'], badminton: ['badminton'], volleyball: ['volleybal'],
+};
+export const RELIGION_NL = { christian: ['kerk'], muslim: ['moskee'], jewish: ['synagoge'], buddhist: ['tempel'], hindu: ['tempel'] };
+
+const wordsOf = (value, table) =>
+  String(value || '')
+    .split(';')
+    .map((v) => v.trim())
+    .flatMap((v) => table[v] ?? []);
+
+// De tekst waarmee een zaak in de AI-index staat: naam, soort en (als bekend) keuken, sport of geloof.
+export function placeText(p) {
+  const extra = [...new Set([...wordsOf(p.cuisine, CUISINE_NL), ...wordsOf(p.sport, SPORT_NL), ...wordsOf(p.religion, RELIGION_NL)])];
+  return [`${p.name}, ${p.cat}`, ...extra].join(', ');
+}
+export { wordsOf };

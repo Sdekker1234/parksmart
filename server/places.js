@@ -101,6 +101,11 @@ async function fetchAll() {
       lat: Math.round(lat * 1e6) / 1e6,
       lon: Math.round(lon * 1e6) / 1e6,
       hours: t.opening_hours ?? null,
+      // Details voor het AI-zoeken ("zin in sushi" -> restaurants met sushi), alleen als ze er zijn
+      ...(t.cuisine ? { cuisine: t.cuisine } : {}),
+      ...(t.sport ? { sport: t.sport } : {}),
+      ...(t.religion ? { religion: t.religion } : {}),
+      ...(t.alt_name || t.short_name || t['name:en'] ? { alt: [t.alt_name, t.short_name, t['name:en']].filter(Boolean).join(';') } : {}),
     });
   }
   return out;

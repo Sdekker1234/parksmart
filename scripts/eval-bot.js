@@ -18,6 +18,24 @@ import { SCENARIOS, HOLDOUT, AI_SCENARIOS, AI_HOLDOUT, AI_KNOWN_FAILS, HONESTY, 
 import { createNodeSemantic } from './semantic-node.js';
 
 const args = process.argv.slice(2);
+// --om=14:00: doen alsof het vandaag dat tijdstip is. Veel vragen hangen af van de klok ("vanavond" is om
+// 20:15 al begonnen, 's avonds geldt het avondtarief), dus zo geeft de testset elke keer dezelfde uitkomst.
+const om = /^--om=(\d{1,2}):(\d{2})$/.exec(args.find((a) => a.startsWith('--om=')) ?? '');
+if (om) {
+  const Real = Date;
+  const target = new Real();
+  target.setHours(+om[1], +om[2], 0, 0);
+  const offset = target.getTime() - Real.now();
+  globalThis.Date = class extends Real {
+    constructor(...a) {
+      if (a.length) super(...a);
+      else super(Real.now() + offset);
+    }
+    static now() {
+      return Real.now() + offset;
+    }
+  };
+}
 const verbose = args.includes('--verbose');
 const only = args.find((a) => !a.startsWith('--'));
 // Standaard draait het AI-model mee (eenmalig ±135 MB downloaden). Zonder: -- --zonder-ai
@@ -25,7 +43,8 @@ const useAi = !args.includes('--zonder-ai');
 // --bias: de biastoets van week 5, met een overzicht per groep gebruikers
 const biasMode = args.includes('--bias');
 const SET = (biasMode ? BIAS : args.includes('--holdout') ? [...HOLDOUT, ...AI_HOLDOUT] : args.includes('--all') ? [...SCENARIOS, ...HOLDOUT, ...AI_SCENARIOS, ...AI_HOLDOUT, ...AI_KNOWN_FAILS, ...HONESTY] : [...SCENARIOS, ...AI_SCENARIOS, ...HONESTY]).filter((sc) => useAi || !sc.ai);
-const semantic = useAi ? createNodeSemantic() : null;
+// --zonder-training: het AI-model zonder onze eigen getrainde laag (om voor en na te vergelijken)
+const semantic = useAi ? createNodeSemantic({ head: !args.includes('--zonder-training') }) : null;
 if (semantic) await semantic.enable();
 
 await loadRdw({ fast: true });
@@ -181,6 +200,6 @@ if (biasMode) {
     const { writeFile } = await import('node:fs/promises');
     await writeFile(out.slice(7), JSON.stringify({ when: new Date().toISOString(), withAi: useAi, groups }, null, 2));
   }
-  process.exitCode = 0; // een biastoets mag fouten laten zien; dat is juist de bedoeling
 }
-process.exitCode = failures.length ? 1 : 0;
+// Een biastoets mag fouten laten zien; dat is juist de bedoeling. De gewone testset moet slagen.
+process.exitCode = biasMode ? 0 : failures.length ? 1 : 0;

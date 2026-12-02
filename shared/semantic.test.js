@@ -2,7 +2,7 @@
 // Zonder het echte model: met kleine, zelfgemaakte vectoren. Het echte model test scripts/eval-bot.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { quantize, encodeIndex, decodeIndex, scoreAll, interpret, aiQuery, createSemanticEngine, THRESHOLDS } from '../public/js/semantic.js';
+import { quantize, encodeIndex, decodeIndex, scoreAll, interpret, aiQuery, createSemanticEngine, THRESHOLDS, encodeHead, decodeHead, classify, NONE_CLASS } from '../public/js/semantic.js';
 import { createSmartAssistant } from '../public/js/smart-assistant.js';
 
 const norm = (v) => {
@@ -84,6 +84,49 @@ test('motor: laadt pas bij enable, en meldt een fout netjes', async () => {
 
   const old = createSemanticEngine({ loadIndex: async () => null, loadModel: async () => null, supported: () => false });
   assert.equal(old.status(), 'unsupported');
+});
+
+// Een getrainde laag met de hand gemaakt: soort k "kijkt" naar richting k, GEEN naar richting 11
+function tinyHead({ dims = 12, classes = ['Soort0', 'Soort1', 'Soort2', NONE_CLASS] } = {}) {
+  const K = classes.length;
+  const W = new Float32Array(K * dims);
+  classes.forEach((c, k) => (W[k * dims + (c === NONE_CLASS ? 11 : k)] = 10));
+  const meta = { dims, classes, temperature: 1, thresholds: { min: 0.45, sure: 0.75, none: 0.5 } };
+  return decodeHead(meta, encodeHead(W, new Float32Array(K), K, dims));
+}
+
+test('getrainde laag: opslaan als int8, kansen tellen op tot 1, en de goede soort wint', () => {
+  const head = tinyHead();
+  const { unit } = tinyIndex();
+  const p = classify(head, unit(2));
+  assert.ok(Math.abs(p.reduce((s, x) => s + x, 0) - 1) < 1e-5);
+  assert.equal(p.indexOf(Math.max(...p)), 2);
+  assert.throws(() => decodeHead({ dims: 12, classes: ['A'] }, new ArrayBuffer(5)), /past niet/);
+});
+
+test('interpret met getrainde laag: soort zaak, "weet ik niet", en een naam gaat voor', () => {
+  const { idx: plain, unit } = tinyIndex();
+  const idx = decodeIndex(plain.meta, (() => {
+    const vecs = plain.items.map((_, i) => Array.from(plain.q.subarray(i * 12, (i + 1) * 12), (x) => x * plain.scales[i]));
+    return encodeIndex(vecs, 12);
+  })(), tinyHead());
+  // Laag is zeker van Soort0: categorie, ook al lijkt de vraag via gelijkenis nergens sterk op
+  const q0 = norm([0.6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.8, 0]);
+  const r0 = interpret(idx, scoreAll(idx, q0), { probs: classify(idx.head, norm([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])) });
+  assert.equal(r0.kind, 'category');
+  assert.equal(r0.category, 'Soort0');
+  assert.equal(r0.how, 'training');
+  assert.deepEqual(r0.candidates.map((c) => c.id).sort(), ['p1', 'p2']);
+  // Laag zegt GEEN: "weet ik niet"
+  const rn = interpret(idx, scoreAll(idx, q0), { probs: classify(idx.head, unit(11)) });
+  assert.equal(rn.kind, 'none');
+  // Soort die niet in de index staat (Soort2 heeft geen zaken, maar wel een soort-item) telt mee; een onbekende soort niet
+  const noHead = interpret(idx, scoreAll(idx, unit(1)));
+  assert.equal(noHead.kind, 'place'); // zonder kansen: gewoon de gelijkenis
+  // Sterke naam (gelijkenis >= nameSure met een zaak) gaat voor op de laag
+  const named = interpret(idx, scoreAll(idx, plain.items.map((_, i) => i).filter((i) => plain.items[i].id === 'p3').map(() => norm([0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1]))[0]), { probs: classify(idx.head, unit(11)) });
+  assert.notEqual(named.kind, 'none');
+  assert.equal(named.how, 'gelijkenis');
 });
 
 // De assistent met nep-onderdelen: snappen de regels het niet, dan biedt hij AI aan (zonder iets te downloaden)

@@ -103,6 +103,16 @@ Een vaste drempel werkt niet: ook onzin ("qwerty") scoort hoog. Daarom telt ook 
 - `node scripts/build-semantic.js` maakt `data/snapshot/semantic.json` en `semantic.bin` opnieuw (alleen als de bedrijven veranderd zijn; GitHub Actions doet dit vanzelf).
 - `npm run eval:bot -- --all` draait de testset mét het AI-model; `-- --zonder-ai` zonder. Bekende grenzen (`knownFail` in `scripts/bot-scenarios.js`) tellen apart.
 
+### Eigen getrainde AI-laag (sinds 2 december 2026)
+
+Bovenop het taalmodel zit een kleine laag die we zelf hebben getraind: een classifier die uit de betekenisvector van een vraag haalt welke soort zaak in Den Bosch iemand zoekt, of dat er geen bestemming in zit ("GEEN"). Het idee is hetzelfde als bij Teachable Machine: het grote model blijft zoals het is, wij trainen er een laag bovenop met onze eigen voorbeelden. Alleen Nederlands: daar is ParkSmart voor bedoeld.
+
+- **Data verzamelen:** `node scripts/collect-denbosch.js` haalt open data op over Den Bosch (OpenStreetMap: alle bedrijven met details als keuken, sport en geloof, plus wijken, monumenten en water; Wikidata: plekken met een Wikipedia-artikel) naar `data/training/bronnen/`.
+- **Trainingsvoorbeelden:** eigen voorbeeldvragen (`data/training/voorbeelden.js`), de woorden uit `server/semantic-cats.js`, de soorten zaken die in Den Bosch bestaan, keukens/sporten/geloof en merken uit de Den Bosch-data, onzin voor "GEEN", en automatische tikfouten. Alles staat na het trainen in `data/training/trainingsset.json`, met de bron per voorbeeld.
+- **Trainen:** `npm run train` (softmax-regressie met Adam in gewoon JavaScript, vaste seed, 85% trainen / 15% controle, vroeg stoppen, temperatuur voor eerlijke kansen). Uitkomst: `data/snapshot/intent.json` + `intent.bin` (int8, een paar honderd kB).
+- **In de app:** de laag beslist welke soort zaak (of "weet ik niet"), behalve als de vraag duidelijk de naam van één zaak of plek is; twijfelt de laag, dan blijft het bij de gelijkenis zoals hierboven. Ontbreken de bestanden, dan werkt alles zoals voorheen.
+- **Eerlijk meten:** `npm run toets` meet het AI-deel met de vragen uit `data/training/toets.js`, die vóór het trainen zijn geschreven en nooit in de training zitten (het trainscript haalt voorbeelden weg die er (bijna) gelijk aan zijn). `-- --zonder-training` meet hoe het zonder de laag ging. Metingen staan in `data/training/metingen/`.
+
 ### Optioneel: Claude
 
 Wil je later een taalmodel, dan staat de koppeling met Claude (`claude-opus-5-5`) klaar. Claude beslist dan zelf welke tools hij nodig heeft:

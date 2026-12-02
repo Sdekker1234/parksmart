@@ -38,7 +38,7 @@ export function stripPersonal(text) {
 }
 const NO_OCCUPANCY ='Van de meeste garages en zones is geen actuele bezetting bekend; alleen een paar P+R-terreinen geven die door.';
 
-const AI_NOTE = 'Gevonden met AI: een taalmodel dat in je browser draait, in onze eigen lijst met bedrijven uit OpenStreetMap. AI kan zich vergissen. Klopt het niet? Typ dan de naam van de zaak.';
+const AI_NOTE = 'Gevonden met AI: een taalmodel dat in je browser draait, met een eigen laag die wij hebben getraind op Nederlandse voorbeeldvragen en open data van Den Bosch. Het antwoord komt uit onze eigen lijst met bedrijven uit OpenStreetMap. AI kan zich vergissen. Klopt het niet? Typ dan de naam van de zaak.';
 // Dingen die niet in onze data zitten: eerlijk zeggen in plaats van het AI-model iets te laten gokken
 // Per onderwerp, zodat de app precies zegt wát er ontbreekt (biastoets week 5: laden, bestelbus en carnaval kregen
 // eerst een gewoon antwoord zonder waarschuwing)

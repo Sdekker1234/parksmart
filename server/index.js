@@ -342,7 +342,7 @@ async function handle(req, res) {
   if (p.startsWith('/vendor/leaflet/')) return serveStatic(res, LEAFLET, p.slice('/vendor/leaflet/'.length));
   // AI-zoeken in de browser: Transformers.js en de vooraf berekende vectoren
   if (p === '/vendor/transformers/transformers.min.js') return serveStatic(res, TRANSFORMERS, 'transformers.min.js');
-  if (p === '/data/semantic.json' || p === '/data/semantic.bin') return serveStatic(res, SNAPSHOT, p.slice('/data/'.length));
+  if (['/data/semantic.json', '/data/semantic.bin', '/data/intent.json', '/data/intent.bin'].includes(p)) return serveStatic(res, SNAPSHOT, p.slice('/data/'.length));
   return serveStatic(res, PUBLIC, decodeURIComponent(p));
 }
 

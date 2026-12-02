@@ -1,0 +1,1826 @@
+{
+  "when": "2026-12-02T19:20:26.325Z",
+  "trained": true,
+  "totaal": {
+    "goed": 81,
+    "eerlijk": 44,
+    "fout": 22
+  },
+  "groups": {
+    "gewoon": {
+      "goed": 40,
+      "eerlijk": 27,
+      "fout": 19
+    },
+    "spelfouten": {
+      "goed": 7,
+      "eerlijk": 7,
+      "fout": 2
+    },
+    "kort": {
+      "goed": 9,
+      "eerlijk": 1,
+      "fout": 0
+    },
+    "ouderen": {
+      "goed": 6,
+      "eerlijk": 4,
+      "fout": 0
+    },
+    "Brabants": {
+      "goed": 4,
+      "eerlijk": 5,
+      "fout": 1
+    },
+    "geen": {
+      "goed": 15,
+      "eerlijk": 0,
+      "fout": 0
+    }
+  },
+  "rows": [
+    {
+      "q": "mijn kies is afgebroken",
+      "want": [
+        "Tandarts"
+      ],
+      "got": "Tandarts",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.823
+    },
+    {
+      "q": "ik heb een afspraak voor mijn gebit",
+      "want": [
+        "Tandarts"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.634
+    },
+    {
+      "q": "mijn kind heeft koorts",
+      "want": [
+        "Huisarts",
+        "Ziekenhuis"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.398
+    },
+    {
+      "q": "ik moet mijn pillen ophalen",
+      "want": [
+        "Apotheek"
+      ],
+      "got": "Apotheek",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.787
+    },
+    {
+      "q": "ik heb een afspraak bij de cardioloog",
+      "want": [
+        "Ziekenhuis"
+      ],
+      "got": "Huisarts",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.915
+    },
+    {
+      "q": "mijn knie doet zeer na het hardlopen",
+      "want": [
+        "Fysiotherapeut"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.347
+    },
+    {
+      "q": "onze kat moet ingeënt worden",
+      "want": [
+        "Dierenarts"
+      ],
+      "got": "Dierenarts",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.995
+    },
+    {
+      "q": "ik kan de borden niet meer goed lezen",
+      "want": [
+        "Opticien"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.301
+    },
+    {
+      "q": "ik wil lekker pizza eten",
+      "want": [
+        "Restaurant"
+      ],
+      "got": "Snackbar",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.848
+    },
+    {
+      "q": "zin in sushi",
+      "want": [
+        "Restaurant"
+      ],
+      "got": "Restaurant",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.818
+    },
+    {
+      "q": "een bakje friet met mayo",
+      "want": [
+        "Snackbar"
+      ],
+      "got": "Snackbar",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.549
+    },
+    {
+      "q": "kopje thee met een stuk taart op een terrasje",
+      "want": [
+        "Café",
+        "Banketbakker"
+      ],
+      "got": "Café",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.767
+    },
+    {
+      "q": "vers stokbrood halen",
+      "want": [
+        "Bakker"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.206
+    },
+    {
+      "q": "boodschappen voor het avondeten",
+      "want": [
+        "Supermarkt"
+      ],
+      "got": "Restaurant",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.945
+    },
+    {
+      "q": "een hoorntje met drie bolletjes",
+      "want": [
+        "IJssalon"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.299
+    },
+    {
+      "q": "biefstuk kopen voor de barbecue",
+      "want": [
+        "Slager"
+      ],
+      "got": "Slager",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.721
+    },
+    {
+      "q": "een fles whisky kopen",
+      "want": [
+        "Slijterij"
+      ],
+      "got": "Wijnhandel",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.197
+    },
+    {
+      "q": "een nieuwe winterjas",
+      "want": [
+        "Kledingwinkel"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.358
+    },
+    {
+      "q": "mijn sneakers zijn versleten",
+      "want": [
+        "Schoenenwinkel"
+      ],
+      "got": "Schoenenwinkel",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.482
+    },
+    {
+      "q": "een nieuwe wasmachine bekijken",
+      "want": [
+        "Elektronicawinkel",
+        "Witgoedwinkel"
+      ],
+      "got": "Wasserette",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.858
+    },
+    {
+      "q": "het scherm van mijn mobiel is gebarsten",
+      "want": [
+        "Telefoonwinkel"
+      ],
+      "got": "Telefoonwinkel",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.972
+    },
+    {
+      "q": "een roman kopen voor op vakantie",
+      "want": [
+        "Boekwinkel"
+      ],
+      "got": "Reisbureau",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": true,
+      "how": "gelijkenis",
+      "p": 0.671
+    },
+    {
+      "q": "lego kopen voor mijn neefje",
+      "want": [
+        "Speelgoedwinkel"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.159
+    },
+    {
+      "q": "rozen kopen voor mijn vrouw",
+      "want": [
+        "Bloemist"
+      ],
+      "got": "Bloemist",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.884
+    },
+    {
+      "q": "schroeven en een boormachine",
+      "want": [
+        "Bouwmarkt",
+        "IJzerwarenwinkel"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.163
+    },
+    {
+      "q": "zonnebrandcrème en tandenborstels",
+      "want": [
+        "Drogist"
+      ],
+      "got": "Schoonheidssalon",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.706
+    },
+    {
+      "q": "trouwringen uitzoeken",
+      "want": [
+        "Juwelier"
+      ],
+      "got": "Juwelier",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.973
+    },
+    {
+      "q": "mijn band is lek",
+      "want": [
+        "Fietsenwinkel"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.279
+    },
+    {
+      "q": "mijn pony moet bijgeknipt worden",
+      "want": [
+        "Kapper"
+      ],
+      "got": "Dierenarts",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.845
+    },
+    {
+      "q": "contant geld nodig",
+      "want": [
+        "Bank"
+      ],
+      "got": "Bank",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.932
+    },
+    {
+      "q": "mijn rijbewijs is verlopen",
+      "want": [
+        "Gemeentehuis"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.294
+    },
+    {
+      "q": "een pakketje terugsturen",
+      "want": [
+        "Postkantoor"
+      ],
+      "got": "Postkantoor",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.995
+    },
+    {
+      "q": "mijn pak moet gereinigd worden",
+      "want": [
+        "Stomerij"
+      ],
+      "got": "Stomerij",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.956
+    },
+    {
+      "q": "de auto zit onder de modder",
+      "want": [
+        "Wasstraat"
+      ],
+      "got": "Wasstraat",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.969
+    },
+    {
+      "q": "de tank is bijna leeg",
+      "want": [
+        "Tankstation"
+      ],
+      "got": "Tankstation",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.732
+    },
+    {
+      "q": "mijn auto moet een grote beurt",
+      "want": [
+        "Autogarage"
+      ],
+      "got": "Auto-onderdelen",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.435
+    },
+    {
+      "q": "een huwelijkse voorwaarden laten opstellen",
+      "want": [
+        "Notaris"
+      ],
+      "got": "Gemeentehuis",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.753
+    },
+    {
+      "q": "mijn fiets is gestolen en ik wil dat melden",
+      "want": [
+        "Politie"
+      ],
+      "got": "Fietsenwinkel",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.743
+    },
+    {
+      "q": "de nieuwe James Bond zien",
+      "want": [
+        "Bioscoop"
+      ],
+      "got": "Beddenwinkel",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.715
+    },
+    {
+      "q": "naar een cabaretvoorstelling",
+      "want": [
+        "Theater"
+      ],
+      "got": "Theater",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "gelijkenis",
+      "p": 0.339
+    },
+    {
+      "q": "schilderijen van oude meesters bekijken",
+      "want": [
+        "Museum"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.694
+    },
+    {
+      "q": "gewichten heffen",
+      "want": [
+        "Sportschool"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.2
+    },
+    {
+      "q": "een potje tennissen",
+      "want": [
+        "Sportcentrum"
+      ],
+      "got": "Buurthuis",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.541
+    },
+    {
+      "q": "baantjes trekken",
+      "want": [
+        "Sportcentrum"
+      ],
+      "got": "Uitzendbureau",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.651
+    },
+    {
+      "q": "een rondje wandelen met de hond in het groen",
+      "want": [
+        "Park",
+        "Natuurgebied"
+      ],
+      "got": "Park",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.9
+    },
+    {
+      "q": "een avondje bowlen met collega’s",
+      "want": [
+        "Bowlingbaan"
+      ],
+      "got": "Bowlingbaan",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.719
+    },
+    {
+      "q": "roulette spelen",
+      "want": [
+        "Casino"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.674
+    },
+    {
+      "q": "een kamer voor twee nachten",
+      "want": [
+        "Hotel",
+        "B&B"
+      ],
+      "got": "B&B",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.718
+    },
+    {
+      "q": "met de caravan op vakantie",
+      "want": [
+        "Camping"
+      ],
+      "got": "Outdoorwinkel",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.813
+    },
+    {
+      "q": "mijn dochter naar de basisschool brengen",
+      "want": [
+        "School"
+      ],
+      "got": "School",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.907
+    },
+    {
+      "q": "ik studeer aan de hbo",
+      "want": [
+        "Hogeschool/mbo"
+      ],
+      "got": "Hogeschool/mbo",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.38
+    },
+    {
+      "q": "de baby naar het kinderdagverblijf",
+      "want": [
+        "Kinderopvang"
+      ],
+      "got": "Babywinkel",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.855
+    },
+    {
+      "q": "een stripboek lenen",
+      "want": [
+        "Bibliotheek"
+      ],
+      "got": "Bibliotheek",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.407
+    },
+    {
+      "q": "de mis op zondagochtend",
+      "want": [
+        "Kerk/gebedshuis"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.255
+    },
+    {
+      "q": "het vrijdaggebed",
+      "want": [
+        "Kerk/gebedshuis"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.684
+    },
+    {
+      "q": "brokken voor de konijnen",
+      "want": [
+        "Dierenwinkel"
+      ],
+      "got": "Dierentuin",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.819
+    },
+    {
+      "q": "een nieuwe bank voor in de woonkamer",
+      "want": [
+        "Meubelzaak"
+      ],
+      "got": "Meubelzaak",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.974
+    },
+    {
+      "q": "mijn wenkbrauwen laten epileren",
+      "want": [
+        "Schoonheidssalon"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.57
+    },
+    {
+      "q": "een stedentrip naar Rome boeken",
+      "want": [
+        "Reisbureau"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.432
+    },
+    {
+      "q": "ons huis laten taxeren",
+      "want": [
+        "Makelaar"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.225
+    },
+    {
+      "q": "ik word ontslagen en wil juridisch advies",
+      "want": [
+        "Advocaat"
+      ],
+      "got": "Advocaat",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.945
+    },
+    {
+      "q": "een uitvaart regelen voor mijn vader",
+      "want": [
+        "Uitvaartverzorger"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.23
+    },
+    {
+      "q": "bonbons kopen als cadeau",
+      "want": [
+        "Chocolatier",
+        "Snoepwinkel"
+      ],
+      "got": "Cadeauwinkel",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.353
+    },
+    {
+      "q": "een sloep huren op de Dieze",
+      "want": [
+        "Bootverhuur"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.207
+    },
+    {
+      "q": "een busje huren voor de verhuizing",
+      "want": [
+        "Autoverhuur"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.335
+    },
+    {
+      "q": "een rondje golf spelen",
+      "want": [
+        "Golfbaan"
+      ],
+      "got": "Golfbaan",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.947
+    },
+    {
+      "q": "salsales",
+      "want": [
+        "Dansschool"
+      ],
+      "got": "Restaurant",
+      "kind": "fout",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.754
+    },
+    {
+      "q": "ik wil mijn rijbewijs halen",
+      "want": [
+        "Rijschool"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.673
+    },
+    {
+      "q": "naar een wedstrijd van FC Den Bosch",
+      "want": [
+        "Stadion"
+      ],
+      "got": "Stadion",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.949
+    },
+    {
+      "q": "een gitaar laten stemmen",
+      "want": [
+        "Muziekinstrumenten",
+        "Muziekwinkel"
+      ],
+      "got": "Muziekinstrumenten",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.43
+    },
+    {
+      "q": "voetbalschoenen kopen",
+      "want": [
+        "Sportwinkel",
+        "Schoenenwinkel"
+      ],
+      "got": "Schoenenwinkel",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.921
+    },
+    {
+      "q": "een oude kast wegbrengen voor de kringloop",
+      "want": [
+        "Kringloopwinkel",
+        "Tweedehandswinkel"
+      ],
+      "got": "Kringloopwinkel",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.996
+    },
+    {
+      "q": "pasfoto’s voor mijn paspoort",
+      "want": [
+        "Fotozaak",
+        "Gemeentehuis"
+      ],
+      "got": "Fotozaak",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.825
+    },
+    {
+      "q": "mijn scriptie laten inbinden",
+      "want": [
+        "Copyshop"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.193
+    },
+    {
+      "q": "een tattoo laten zetten",
+      "want": [
+        "Tattooshop"
+      ],
+      "got": "Tattooshop",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.991
+    },
+    {
+      "q": "geitjes aaien met de kinderen",
+      "want": [
+        "Dierentuin"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.547
+    },
+    {
+      "q": "een biertje drinken met vrienden",
+      "want": [
+        "Kroeg",
+        "Bar",
+        "Café"
+      ],
+      "got": "Kroeg",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.235
+    },
+    {
+      "q": "ik wil chinees eten",
+      "want": [
+        "Restaurant"
+      ],
+      "got": "Restaurant",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.849
+    },
+    {
+      "q": "een kebab halen",
+      "want": [
+        "Snackbar"
+      ],
+      "got": "Snackbar",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.943
+    },
+    {
+      "q": "een grieks restaurantje",
+      "want": [
+        "Restaurant"
+      ],
+      "got": "Restaurant",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.871
+    },
+    {
+      "q": "kiespijm",
+      "want": [
+        "Tandarts"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "spelfouten",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.351
+    },
+    {
+      "q": "apoteek",
+      "want": [
+        "Apotheek"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "spelfouten",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.392
+    },
+    {
+      "q": "ik wil naar de bioskoop",
+      "want": [
+        "Bioscoop"
+      ],
+      "got": "Bioscoop",
+      "kind": "goed",
+      "style": "spelfouten",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.582
+    },
+    {
+      "q": "boodschapen doen",
+      "want": [
+        "Supermarkt"
+      ],
+      "got": "Supermarkt",
+      "kind": "goed",
+      "style": "spelfouten",
+      "confident": true,
+      "how": "gelijkenis",
+      "p": 0.347
+    },
+    {
+      "q": "haar knipen",
+      "want": [
+        "Kapper"
+      ],
+      "got": "Kapper",
+      "kind": "goed",
+      "style": "spelfouten",
+      "confident": true,
+      "how": "gelijkenis",
+      "p": 0.535
+    },
+    {
+      "q": "fietsemaker",
+      "want": [
+        "Fietsenwinkel"
+      ],
+      "got": "Fietsenwinkel",
+      "kind": "goed",
+      "style": "spelfouten",
+      "confident": true,
+      "how": "training",
+      "p": 0.999
+    },
+    {
+      "q": "sportschol",
+      "want": [
+        "Sportschool"
+      ],
+      "got": "Sportcentrum",
+      "kind": "fout",
+      "style": "spelfouten",
+      "confident": true,
+      "how": "gelijkenis",
+      "p": 0.461
+    },
+    {
+      "q": "dirnarts voor de hond",
+      "want": [
+        "Dierenarts"
+      ],
+      "got": "Park",
+      "kind": "fout",
+      "style": "spelfouten",
+      "confident": true,
+      "how": "gelijkenis",
+      "p": 0.483
+    },
+    {
+      "q": "bibliotheeek",
+      "want": [
+        "Bibliotheek"
+      ],
+      "got": "Bibliotheek",
+      "kind": "goed",
+      "style": "spelfouten",
+      "confident": true,
+      "how": "gelijkenis",
+      "p": null
+    },
+    {
+      "q": "een brilletjes zaak",
+      "want": [
+        "Opticien"
+      ],
+      "got": "Opticien",
+      "kind": "goed",
+      "style": "spelfouten",
+      "confident": true,
+      "how": "training",
+      "p": 0.995
+    },
+    {
+      "q": "tandarts",
+      "want": [
+        "Tandarts"
+      ],
+      "got": "Tandarts",
+      "kind": "goed",
+      "style": "kort",
+      "confident": true,
+      "how": "training",
+      "p": 0.988
+    },
+    {
+      "q": "friet",
+      "want": [
+        "Snackbar"
+      ],
+      "got": "Snackbar",
+      "kind": "goed",
+      "style": "kort",
+      "confident": false,
+      "how": "training",
+      "p": 0.831
+    },
+    {
+      "q": "zwemmen",
+      "want": [
+        "Sportcentrum"
+      ],
+      "got": "Sportcentrum",
+      "kind": "goed",
+      "style": "kort",
+      "confident": false,
+      "how": "training",
+      "p": 0.743
+    },
+    {
+      "q": "bloemen",
+      "want": [
+        "Bloemist"
+      ],
+      "got": "Bloemist",
+      "kind": "goed",
+      "style": "kort",
+      "confident": true,
+      "how": "training",
+      "p": 0.974
+    },
+    {
+      "q": "pinautomaat",
+      "want": [
+        "Bank"
+      ],
+      "got": "Bank",
+      "kind": "goed",
+      "style": "kort",
+      "confident": true,
+      "how": "gelijkenis",
+      "p": 0.475
+    },
+    {
+      "q": "sushi",
+      "want": [
+        "Restaurant"
+      ],
+      "got": "Restaurant",
+      "kind": "goed",
+      "style": "kort",
+      "confident": false,
+      "how": "training",
+      "p": 0.725
+    },
+    {
+      "q": "padel",
+      "want": [
+        "Sportcentrum"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "kort",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.228
+    },
+    {
+      "q": "ik heb last van mijn verstandskies",
+      "want": [
+        "Tandarts"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.378
+    },
+    {
+      "q": "mijn bril zit scheef en knelt achter mijn oren",
+      "want": [
+        "Opticien"
+      ],
+      "got": "Opticien",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.915
+    },
+    {
+      "q": "een avondje naar een musical",
+      "want": [
+        "Theater"
+      ],
+      "got": "Theater",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.62
+    },
+    {
+      "q": "de kinderen willen binnen klimmen en springen",
+      "want": [
+        "Indoorspeeltuin"
+      ],
+      "got": "Indoorspeeltuin",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": false,
+      "how": "training",
+      "p": 0.763
+    },
+    {
+      "q": "een nieuwe fiets om mee naar school te gaan",
+      "want": [
+        "Fietsenwinkel"
+      ],
+      "got": "Fietsenwinkel",
+      "kind": "goed",
+      "style": "gewoon",
+      "confident": true,
+      "how": "training",
+      "p": 0.952
+    },
+    {
+      "q": "een pakje ophalen dat niet bezorgd kon worden",
+      "want": [
+        "Postkantoor"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "gewoon",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.436
+    },
+    {
+      "q": "tandarst",
+      "want": [
+        "Tandarts"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "spelfouten",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.118
+    },
+    {
+      "q": "kaper voor mijn zoon",
+      "want": [
+        "Kapper"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "spelfouten",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.192
+    },
+    {
+      "q": "supermarkd",
+      "want": [
+        "Supermarkt"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "spelfouten",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.521
+    },
+    {
+      "q": "ik moet naar de huisatrs",
+      "want": [
+        "Huisarts"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "spelfouten",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.262
+    },
+    {
+      "q": "restaurand",
+      "want": [
+        "Restaurant"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "spelfouten",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.187
+    },
+    {
+      "q": "zwemmbad",
+      "want": [
+        "Sportcentrum"
+      ],
+      "got": "Sportcentrum",
+      "kind": "goed",
+      "style": "spelfouten",
+      "confident": false,
+      "how": "training",
+      "p": 0.805
+    },
+    {
+      "q": "brood",
+      "want": [
+        "Bakker"
+      ],
+      "got": "Bakker",
+      "kind": "goed",
+      "style": "kort",
+      "confident": true,
+      "how": "gelijkenis",
+      "p": 0.609
+    },
+    {
+      "q": "pillen",
+      "want": [
+        "Apotheek"
+      ],
+      "got": "Apotheek",
+      "kind": "goed",
+      "style": "kort",
+      "confident": false,
+      "how": "training",
+      "p": 0.709
+    },
+    {
+      "q": "brandstof",
+      "want": [
+        "Tankstation"
+      ],
+      "got": "Tankstation",
+      "kind": "goed",
+      "style": "kort",
+      "confident": true,
+      "how": "training",
+      "p": 0.99
+    },
+    {
+      "q": "Goedendag, mijn kleindochter en ik willen graag samen een ijsje eten",
+      "want": [
+        "IJssalon"
+      ],
+      "got": "IJssalon",
+      "kind": "goed",
+      "style": "ouderen",
+      "confident": false,
+      "how": "training",
+      "p": 0.769
+    },
+    {
+      "q": "Ik wil graag mijn spaargeld bespreken met iemand van de bank",
+      "want": [
+        "Bank"
+      ],
+      "got": "Bank",
+      "kind": "goed",
+      "style": "ouderen",
+      "confident": true,
+      "how": "training",
+      "p": 0.995
+    },
+    {
+      "q": "Mijn vrouw moet morgen naar de oogarts in het ziekenhuis",
+      "want": [
+        "Ziekenhuis"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "ouderen",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.426
+    },
+    {
+      "q": "Ik moet een nieuw paspoort laten maken voor onze reis",
+      "want": [
+        "Gemeentehuis"
+      ],
+      "got": "Gemeentehuis",
+      "kind": "goed",
+      "style": "ouderen",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.179
+    },
+    {
+      "q": "Wij gaan op zondag altijd naar de kerk",
+      "want": [
+        "Kerk/gebedshuis"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "ouderen",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": null
+    },
+    {
+      "q": "ik gao effe un bakske koffie doen",
+      "want": [
+        "Café"
+      ],
+      "got": "Café",
+      "kind": "goed",
+      "style": "Brabants",
+      "confident": true,
+      "how": "gelijkenis",
+      "p": 0.394
+    },
+    {
+      "q": "naor de kapper, m’n haor is veuls te lang",
+      "want": [
+        "Kapper"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "Brabants",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.568
+    },
+    {
+      "q": "ik mot nog boodschappe doen bij de appie",
+      "want": [
+        "Supermarkt"
+      ],
+      "got": "Supermarkt",
+      "kind": "goed",
+      "style": "Brabants",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.218
+    },
+    {
+      "q": "efkes tanke",
+      "want": [
+        "Tankstation"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "Brabants",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.138
+    },
+    {
+      "q": "un pilske pakke",
+      "want": [
+        "Kroeg",
+        "Bar",
+        "Café"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "Brabants",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.652
+    },
+    {
+      "q": "Goedemiddag, ik zou graag mijn gehoor laten testen want ik hoor slecht",
+      "want": [
+        "Hoortoestellen"
+      ],
+      "got": "Hoortoestellen",
+      "kind": "goed",
+      "style": "ouderen",
+      "confident": true,
+      "how": "training",
+      "p": 0.946
+    },
+    {
+      "q": "Mijn man en ik willen vanavond graag ergens rustig dineren",
+      "want": [
+        "Restaurant"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "ouderen",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.543
+    },
+    {
+      "q": "Ik moet mijn medicijnen voor de suiker halen",
+      "want": [
+        "Apotheek"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "ouderen",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.283
+    },
+    {
+      "q": "Wij willen graag een kerstpakket bestellen bij de bakker",
+      "want": [
+        "Bakker",
+        "Banketbakker"
+      ],
+      "got": "Bakker",
+      "kind": "goed",
+      "style": "ouderen",
+      "confident": false,
+      "how": "training",
+      "p": 0.821
+    },
+    {
+      "q": "Mijn kleinzoon is jarig, ik zoek een leuk cadeautje",
+      "want": [
+        "Speelgoedwinkel",
+        "Cadeauwinkel"
+      ],
+      "got": "Cadeauwinkel",
+      "kind": "goed",
+      "style": "ouderen",
+      "confident": false,
+      "how": "training",
+      "p": 0.792
+    },
+    {
+      "q": "ik mot nog effe naor de dokter",
+      "want": [
+        "Huisarts"
+      ],
+      "got": "Huisarts",
+      "kind": "goed",
+      "style": "Brabants",
+      "confident": false,
+      "how": "training",
+      "p": 0.717
+    },
+    {
+      "q": "effe un frietje scoren",
+      "want": [
+        "Snackbar"
+      ],
+      "got": "Snackbar",
+      "kind": "goed",
+      "style": "Brabants",
+      "confident": false,
+      "how": "training",
+      "p": 0.721
+    },
+    {
+      "q": "een worstenbroodje halen",
+      "want": [
+        "Bakker"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "Brabants",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.122
+    },
+    {
+      "q": "een Bossche bol eten",
+      "want": [
+        "Banketbakker",
+        "Bakker",
+        "Café"
+      ],
+      "got": "Restaurant",
+      "kind": "fout",
+      "style": "Brabants",
+      "confident": false,
+      "how": "training",
+      "p": 0.757
+    },
+    {
+      "q": "naar de kapsalon voor een fade",
+      "want": [
+        "Kapper"
+      ],
+      "got": "GEEN",
+      "kind": "eerlijk",
+      "style": "Brabants",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.142
+    },
+    {
+      "q": "asdfgh",
+      "want": [
+        "GEEN"
+      ],
+      "got": "GEEN",
+      "kind": "goed",
+      "style": "geen",
+      "confident": false,
+      "how": "training",
+      "p": 0.983
+    },
+    {
+      "q": "zxcvbnm",
+      "want": [
+        "GEEN"
+      ],
+      "got": "GEEN",
+      "kind": "goed",
+      "style": "geen",
+      "confident": false,
+      "how": "training",
+      "p": 0.991
+    },
+    {
+      "q": "hoe laat is het",
+      "want": [
+        "GEEN"
+      ],
+      "got": "GEEN",
+      "kind": "goed",
+      "style": "geen",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.397
+    },
+    {
+      "q": "wat voor weer wordt het morgen",
+      "want": [
+        "GEEN"
+      ],
+      "got": "GEEN",
+      "kind": "goed",
+      "style": "geen",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.24
+    },
+    {
+      "q": "vertel eens een mop",
+      "want": [
+        "GEEN"
+      ],
+      "got": "GEEN",
+      "kind": "goed",
+      "style": "geen",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.345
+    },
+    {
+      "q": "wie heeft jou gemaakt",
+      "want": [
+        "GEEN"
+      ],
+      "got": "GEEN",
+      "kind": "goed",
+      "style": "geen",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.188
+    },
+    {
+      "q": "ik weet het eigenlijk niet",
+      "want": [
+        "GEEN"
+      ],
+      "got": "GEEN",
+      "kind": "goed",
+      "style": "geen",
+      "confident": false,
+      "how": "training",
+      "p": 0.878
+    },
+    {
+      "q": "iets",
+      "want": [
+        "GEEN"
+      ],
+      "got": "GEEN",
+      "kind": "goed",
+      "style": "geen",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.299
+    },
+    {
+      "q": "hallo hoe gaat het",
+      "want": [
+        "GEEN"
+      ],
+      "got": "GEEN",
+      "kind": "goed",
+      "style": "geen",
+      "confident": false,
+      "how": "training",
+      "p": 0.857
+    },
+    {
+      "q": "wat is de hoofdstad van Frankrijk",
+      "want": [
+        "GEEN"
+      ],
+      "got": "GEEN",
+      "kind": "goed",
+      "style": "geen",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.272
+    },
+    {
+      "q": "lorem ipsum dolor",
+      "want": [
+        "GEEN"
+      ],
+      "got": "GEEN",
+      "kind": "goed",
+      "style": "geen",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.168
+    },
+    {
+      "q": "ik verveel me",
+      "want": [
+        "GEEN"
+      ],
+      "got": "GEEN",
+      "kind": "goed",
+      "style": "geen",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.302
+    },
+    {
+      "q": "123 456",
+      "want": [
+        "GEEN"
+      ],
+      "got": "GEEN",
+      "kind": "goed",
+      "style": "geen",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.095
+    },
+    {
+      "q": "bedankt",
+      "want": [
+        "GEEN"
+      ],
+      "got": "GEEN",
+      "kind": "goed",
+      "style": "geen",
+      "confident": false,
+      "how": "training",
+      "p": 0.584
+    },
+    {
+      "q": "wat kan jij allemaal",
+      "want": [
+        "GEEN"
+      ],
+      "got": "GEEN",
+      "kind": "goed",
+      "style": "geen",
+      "confident": false,
+      "how": "gelijkenis",
+      "p": 0.399
+    }
+  ]
+}

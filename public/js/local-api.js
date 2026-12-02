@@ -5,6 +5,7 @@ import { loadRdw, rdwStatus } from '../engine/rdw.js';
 import { loadSpdp, spdpStatus, setLiveProvider } from '../engine/spdp.js';
 import { loadOsm, osmStatus } from '../engine/osm.js';
 import { loadPlaces, placesStatus } from '../engine/places.js';
+import { loadWalk, walkStatus } from '../engine/walk.js';
 import { search, zonesForMap } from '../engine/search.js';
 import { suggest, searchOneInfo, reverseLabel } from '../engine/geocode.js';
 import { parseArrival } from '../engine/pricing.js';
@@ -23,7 +24,7 @@ let refreshInfo = null;
 function ensure() {
   ready ??= (async () => {
     await loadRdw();
-    await Promise.all([loadSpdp([]), loadOsm(), loadPlaces(), loadLive(), loadRefresh()]);
+    await Promise.all([loadSpdp([]), loadOsm(), loadPlaces(), loadWalk(), loadLive(), loadRefresh()]);
   })().catch((err) => {
     ready = null;
     throw err;
@@ -76,7 +77,7 @@ export const localApi = {
       static: true,
       live: liveInfo,
       refresh: refreshInfo,
-      data: { rdw: rdwStatus(), spdp: spdpStatus(), osm: osmStatus(), places: placesStatus() },
+      data: { rdw: rdwStatus(), spdp: spdpStatus(), osm: osmStatus(), places: placesStatus(), walk: walkStatus() },
     };
   },
 

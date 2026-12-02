@@ -113,6 +113,16 @@ Bovenop het taalmodel zit een kleine laag die we zelf hebben getraind: een class
 - **In de app:** de laag beslist welke soort zaak (of "weet ik niet"), behalve als de vraag duidelijk de naam van één zaak of plek is; twijfelt de laag, dan blijft het bij de gelijkenis zoals hierboven. Ontbreken de bestanden, dan werkt alles zoals voorheen.
 - **Eerlijk meten:** `npm run toets` meet het AI-deel met de vragen uit `data/training/toets.js`, die vóór het trainen zijn geschreven en nooit in de training zitten (het trainscript haalt voorbeelden weg die er (bijna) gelijk aan zijn). `-- --zonder-training` meet hoe het zonder de laag ging. Metingen staan in `data/training/metingen/`.
 
+### Looptijd voorspellen (tweede AI-techniek, sinds 2 december 2026)
+
+Hemelsbreed × 1,25 klopt in Den Bosch vaak niet: wie aan de andere kant van de Dommel, het spoor of de A2 parkeert, loopt om naar een brug of tunnel. Daarom voorspelt een eigen getraind model de loopafstand van elke parkeeroptie (voorspellen op tabeldata). Het draait in de browser, zonder internet en zonder account.
+
+- **Data verzamelen:** `node scripts/collect-looproutes.js` kiest ±300 bestemmingen (bedrijven en bekende plekken uit onze eigen data), neemt de parkeeropties die ParkSmart zou tonen, en vraagt de echte loopafstand op bij de routeservice van OpenStreetMap (routing.openstreetmap.de, één verzoek per bestemming, rustig na elkaar). Plus water, spoor en snelwegen en de bruggen, tunnels en overwegen uit OpenStreetMap. Alles in `data/training/looptijd/`.
+- **Kenmerken per route:** afstand hemelsbreed, hoe vaak je water/spoor/snelweg oversteekt, en hoe ver de dichtstbijzijnde doorgang bij die oversteek is (`server/walk.js`).
+- **Trainen:** `npm run train:looptijd` (lineaire regressie, dus per kenmerk te zien wat het kost). Uitkomst: `data/snapshot/looptijd.json` (model + vereenvoudigde obstakels).
+- **Eerlijk meten:** 5-voudige kruisvalidatie waarbij alle routes naar één bestemming in hetzelfde deel zitten, dus getest op bestemmingen die het model niet zag. Vergeleken met de oude vuistregel. Uitkomst in `data/training/looptijd/meting.json`.
+- Opent de gebruiker een optie, dan haalt de app nog steeds de echte route op. Zonder modelbestand valt de app terug op de vuistregel. `npm run eval:bot -- --vuistregel` draait de testset zonder model.
+
 ### Optioneel: Claude
 
 Wil je later een taalmodel, dan staat de koppeling met Claude (`claude-opus-5-5`) klaar. Claude beslist dan zelf welke tools hij nodig heeft:
@@ -185,7 +195,7 @@ Een paar keuzes die ik bewust heb gemaakt:
 - Garages: het besluit noemt een tarief "per 60 minuten". Ik reken per minuut, zoals de gemeentelijke garages in eerdere RDW-data deden.
 - Avondtarief garages: 18:00–07:00, op donderdag (koopavond) vanaf 21:00, en op zon- en feestdagen 07:00–12:00. Extra koopavonden zitten er niet in.
 - Transferia: RDW-data noemt €3,00 per dag, het gemeentebesluit €5,00 (inclusief bus of leenfiets voor max. 4 personen). Ik toon het bedrag uit het besluit.
-- Looptijden in de lijst zijn schattingen (hemelsbreed × 1,25 bij 4,8 km/u). Als je een optie opent, haalt de app de echte looproute op.
+- Looptijden in de lijst zijn schattingen van ons looptijdmodel (zie hierboven), bij 4,8 km/u. Als je een optie opent, haalt de app de echte looproute op.
 - Bij straatparkeren staat de pin op het punt van de zone dat het dichtst bij je bestemming ligt.
 - Inrijtijden van sommige garages komen uit RDW-gegevens uit 2018. Ik toon ze alleen als waarschuwing.
 - ParkSmart werkt voorlopig alleen binnen de gemeente 's-Hertogenbosch.

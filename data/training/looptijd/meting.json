@@ -1,0 +1,72 @@
+{
+  "wanneer": "2026-12-02T19:53:28.302Z",
+  "counts": {
+    "routes": 497,
+    "bestemmingen": 50,
+    "weggelaten": 3,
+    "metOversteek": 259,
+    "obstakels": 541,
+    "doorgangen": 674
+  },
+  "kruisvalidatie": {
+    "vuistregel": {
+      "gemFoutMin": 1.62,
+      "binnen1Min": 65,
+      "binnen2Min": 80.9,
+      "vijfOfMeerMis": 7.8,
+      "teKort": 17.3,
+      "gemAfwijkingMin": -1.03
+    },
+    "vasteFactor": {
+      "gemFoutMin": 1.66,
+      "binnen1Min": 62,
+      "binnen2Min": 77.3,
+      "vijfOfMeerMis": 7.8,
+      "teKort": 12.1,
+      "gemAfwijkingMin": -0.18
+    },
+    "alleenAfstand": {
+      "gemFoutMin": 1.54,
+      "binnen1Min": 61.8,
+      "binnen2Min": 83.7,
+      "vijfOfMeerMis": 6,
+      "teKort": 11.3,
+      "gemAfwijkingMin": -0.04
+    },
+    "model": {
+      "gemFoutMin": 1.37,
+      "binnen1Min": 68.6,
+      "binnen2Min": 85.9,
+      "vijfOfMeerMis": 6,
+      "teKort": 9.9,
+      "gemAfwijkingMin": -0.05
+    }
+  },
+  "model": {
+    "features": [
+      "afstand",
+      "oversteken water",
+      "oversteken spoor",
+      "oversteken snelweg",
+      "afstand tot doorgang water",
+      "afstand tot doorgang spoor",
+      "afstand tot doorgang snelweg"
+    ],
+    "coef": [
+      1.1581,
+      0,
+      0,
+      0,
+      0.6692,
+      1.4247,
+      0
+    ],
+    "intercept": 98.2,
+    "weggelaten": [
+      "oversteken water",
+      "oversteken spoor",
+      "oversteken snelweg",
+      "afstand tot doorgang snelweg"
+    ]
+  }
+}

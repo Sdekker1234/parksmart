@@ -80,8 +80,8 @@ jobs:
           done
           exit 1
 
-      - name: Tariefregels, parser, openingstijden en AI-zoeken testen
-        run: node --test server/pricing.test.js shared/rules.test.js shared/hours.test.js shared/bot.test.js shared/semantic.test.js shared/honesty.test.js
+      - name: Tariefregels, parser, openingstijden, AI-zoeken en looptijdmodel testen
+        run: node --test server/pricing.test.js server/walk.test.js shared/rules.test.js shared/hours.test.js shared/bot.test.js shared/semantic.test.js shared/honesty.test.js
 
       - run: npm run build:pages
 

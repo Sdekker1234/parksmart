@@ -6,17 +6,18 @@ import { osmCandidates } from './osm.js';
 import { haversine, nearestOnPolygons, pointInAny } from './geo.js';
 import { priceZone, priceGarage, priceTransferium, priceSpdp, entryWarning, unknownPrice, ymdOf, eur, fmtMin, round2 } from './pricing.js';
 import { reverseStreet } from './geocode.js';
+import { walkEstimate } from './walk.js';
 
 const MAX_OSM_FREE = 12;
 
 // Prijs op basis van een ouder besluitjaar: als schatting markeren (nooit als geverifieerd tonen).
 const markEstimate = (price, decree) => (decree.estimated && price.known ? { ...price, estimated: true } : price);
 
+// Loopafstand: met ons getrainde model (server/walk.js), of zonder model de vuistregel hemelsbreed × 1,25
 function walkInfo(dest, p, insideZone = false) {
-  const straight = haversine(dest, p);
   if (insideZone) return { straightM: 0, meters: 100, minutes: 2, estimate: true, insideZone: true };
-  const meters = Math.round(straight * WALK.detourFactor);
-  return { straightM: Math.round(straight), meters, minutes: Math.max(1, Math.round(meters / WALK.speedMPerMin)), estimate: true, insideZone: false };
+  const w = walkEstimate(dest, p);
+  return { straightM: w.straightM, meters: w.meters, minutes: Math.max(1, Math.round(w.meters / WALK.speedMPerMin)), estimate: true, insideZone: false, method: w.method };
 }
 
 const DAY_ORDER = ['MAANDAG', 'DINSDAG', 'WOENSDAG', 'DONDERDAG', 'VRIJDAG', 'ZATERDAG', 'ZONDAG'];

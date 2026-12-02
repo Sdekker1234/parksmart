@@ -16,7 +16,9 @@
     "bias": "node scripts/eval-bot.js --bias",
     "collect": "node scripts/collect-denbosch.js",
     "train": "node scripts/train-intent.js",
-    "toets": "node scripts/eval-model.js"
+    "toets": "node scripts/eval-model.js",
+    "collect:looptijd": "node scripts/collect-looproutes.js",
+    "train:looptijd": "node scripts/train-looptijd.js"
   },
   "engines": {
     "node": "24.x"

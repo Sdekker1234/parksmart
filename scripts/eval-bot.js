@@ -5,6 +5,7 @@ import { loadRdw, uuidByArea } from '../server/rdw.js';
 import { loadSpdp } from '../server/spdp.js';
 import { loadOsm } from '../server/osm.js';
 import { loadPlaces } from '../server/places.js';
+import { loadWalk } from '../server/walk.js';
 import { search } from '../server/search.js';
 import { searchOneInfo, suggest } from '../server/geocode.js';
 import { parseRules } from '../server/rules.js';
@@ -49,7 +50,8 @@ if (semantic) await semantic.enable();
 
 await loadRdw({ fast: true });
 const extra = [...uuidByArea().entries()].filter(([id]) => id.startsWith(`${CITY.areaManagerId}_`)).map(([, u]) => u);
-await Promise.all([loadSpdp(extra, { fast: true }), loadOsm({ fast: true }), loadPlaces({ fast: true })]);
+// --vuistregel: looptijd zonder ons getrainde model (hemelsbreed × 1,25), om voor en na te vergelijken
+await Promise.all([loadSpdp(extra, { fast: true }), loadOsm({ fast: true }), loadPlaces({ fast: true }), args.includes('--vuistregel') ? null : loadWalk()]);
 
 // Nederlandse wandklok als UTC-Date (zoals de server en local-api.js dat doen)
 function nowNL() {

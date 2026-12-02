@@ -8,6 +8,7 @@ import { loadRdw, rdwStatus, uuidByArea } from './rdw.js';
 import { loadSpdp, spdpStatus } from './spdp.js';
 import { loadOsm, osmStatus } from './osm.js';
 import { loadPlaces, placesStatus } from './places.js';
+import { loadWalk, walkStatus } from './walk.js';
 import { search, zonesForMap } from './search.js';
 import { suggest, searchOneInfo, reverseLabel } from './geocode.js';
 import { parseArrival } from './pricing.js';
@@ -32,7 +33,7 @@ let refreshing = null;
 async function loadData(opts = {}) {
   const r = await loadRdw(opts);
   const extra = [...uuidByArea().entries()].filter(([id]) => id.startsWith(`${CITY.areaManagerId}_`)).map(([, u]) => u);
-  const [s, o, pl] = await Promise.all([loadSpdp(extra, opts), loadOsm(opts), loadPlaces(opts)]);
+  const [s, o, pl] = await Promise.all([loadSpdp(extra, opts), loadOsm(opts), loadPlaces(opts), loadWalk()]);
   return [r, s, o, pl].some((x) => x.stale);
 }
 // Live verversen op de achtergrond (na een snelle start of periodiek).
@@ -183,7 +184,7 @@ async function handle(req, res) {
       landmarks: LANDMARKS.map(({ id, label, lat, lon }) => ({ id, label, lat, lon })),
       now: n.toISOString().slice(0, 16),
       ai: aiStatus(),
-      data: { rdw: rdwStatus(), spdp: spdpStatus(), osm: osmStatus(), places: placesStatus() },
+      data: { rdw: rdwStatus(), spdp: spdpStatus(), osm: osmStatus(), places: placesStatus(), walk: walkStatus() },
     });
   }
 

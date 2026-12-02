@@ -303,4 +303,16 @@ export const HONESTY = [
   },
   { name: 'eerlijk gratis plek uit OSM', turns: [{ q: 'Waar parkeer ik het goedkoopst bij de HEMA?', expect: { intent: 'search', text: /weet ik niet zeker/ } }] },
   { name: 'geen vleierij bij bedankt', turns: [{ q: 'bedankt', expect: { intent: 'thanks', notText: /!|goede vraag|slim/i } }] },
+  // Privacy (datablad, vraag 5): persoonlijke gegevens eruit halen en dat zeggen
+  { name: 'privacy kenteken', turns: [{ q: '2 uur bij de HEMA, mijn kenteken is GH-123-K', expect: { intent: 'search', dest: /HEMA/, text: /op een kenteken lijkt/ } }] },
+  { name: 'privacy telefoon', turns: [{ q: 'bel me op 06-12345678, ik wil 2 uur bij de markt parkeren', expect: { intent: 'search', dest: /Markt/, text: /op een telefoonnummer lijkt/ } }] },
+  // Zonder internet (verantwoordingsblad 4d): geen "niet gevonden" maar "geen verbinding"; winkels werken wel
+  {
+    name: 'offline adres',
+    offline: true,
+    turns: [
+      { q: '2 uur bij Zuid-Willemsvaart 30', expect: { intent: ['offline', 'ai_none'], text: /geen internetverbinding/ } },
+      { q: '2 uur bij de HEMA', expect: { intent: 'search', dest: /HEMA/, results: true } },
+    ],
+  },
 ];

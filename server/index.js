@@ -9,7 +9,7 @@ import { loadSpdp, spdpStatus } from './spdp.js';
 import { loadOsm, osmStatus } from './osm.js';
 import { loadPlaces, placesStatus } from './places.js';
 import { search, zonesForMap } from './search.js';
-import { suggest, searchOne, reverseLabel } from './geocode.js';
+import { suggest, searchOneInfo, reverseLabel } from './geocode.js';
 import { parseArrival } from './pricing.js';
 import { aiStatus, parseQuery, advise } from './ai.js';
 import Anthropic from '@anthropic-ai/sdk';
@@ -227,7 +227,7 @@ async function handle(req, res) {
     await ensureData().catch(() => {});
     const term = (q.get('q') || '').trim();
     if (term.length < 2) return send(res, 200, { result: null });
-    return send(res, 200, { result: await searchOne(term.slice(0, 120)) });
+    return send(res, 200, await searchOneInfo(term.slice(0, 120)));
   }
 
   if (p === '/api/geocode/reverse') {
@@ -270,9 +270,9 @@ async function handle(req, res) {
     const body = await readBody(req);
     if (!body.text || typeof body.text !== 'string') return bad(res, 'text ontbreekt');
     const parsed = await parseQuery(body.text, nowNL(), { allowAi: () => aiAllowed(req) });
-    let place = null;
-    if (parsed.destination && !(parsed.topic === 'off_topic' && parsed.destination_guess)) place = await searchOne(parsed.destination);
-    return send(res, 200, { ...parsed, place, placeInCity: place ? inBBox(place, CITY.bbox) : null });
+    const lookup = parsed.destination && !(parsed.topic === 'off_topic' && parsed.destination_guess) ? await searchOneInfo(parsed.destination) : { result: null, offline: false };
+    const place = lookup.result;
+    return send(res, 200, { ...parsed, place, placeInCity: place ? inBBox(place, CITY.bbox) : null, lookupOffline: lookup.offline });
   }
 
   if (p === '/api/ai/advice' && req.method === 'POST') {

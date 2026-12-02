@@ -6,7 +6,7 @@ import { loadSpdp } from '../server/spdp.js';
 import { loadOsm } from '../server/osm.js';
 import { loadPlaces } from '../server/places.js';
 import { search } from '../server/search.js';
-import { searchOne, suggest } from '../server/geocode.js';
+import { searchOneInfo, suggest } from '../server/geocode.js';
 import { parseRules } from '../server/rules.js';
 import { parseArrival } from '../server/pricing.js';
 import { inBBox } from '../server/geo.js';
@@ -54,10 +54,11 @@ function makeSession() {
   const api = {
     async aiParse(text) {
       const p = parseRules(String(text).slice(0, 500), nowNL());
-      const place = p.destination && !(p.topic === 'off_topic' && p.destination_guess) ? await searchOne(p.destination) : null;
-      return { ...p, source: 'rules', place, placeInCity: place ? inBBox(place, CITY.bbox) : null };
+      const lookup = p.destination && !(p.topic === 'off_topic' && p.destination_guess) ? await searchOneInfo(p.destination) : { result: null, offline: false };
+      const place = lookup.result;
+      return { ...p, source: 'rules', place, placeInCity: place ? inBBox(place, CITY.bbox) : null, lookupOffline: lookup.offline };
     },
-    geocode: async (q) => ({ result: await searchOne(q) }),
+    geocode: async (q) => searchOneInfo(q),
     suggest: async (q) => ({ results: await suggest(q) }),
   };
   async function applySearch(params) {
@@ -129,6 +130,9 @@ const oneLine = (s, n) => String(s).replace(/\s+/g, ' ').slice(0, n);
 for (const sc of SET) {
   if (only && !sc.name.includes(only)) continue;
   const { state, bot } = makeSession();
+  // offline: true = zonder internet, zoals met de wifi uit: elk netwerkverzoek mislukt
+  const realFetch = globalThis.fetch;
+  if (sc.offline) globalThis.fetch = () => Promise.reject(new TypeError('fetch failed'));
   for (const [i, turn] of sc.turns.entries()) {
     let res;
     try {
@@ -154,6 +158,7 @@ for (const sc of SET) {
       else if (fails.length) console.log(`    ${fails.join('\n    ')}\n    antwoord: ${oneLine(res.text, 220)}`);
     }
   }
+  globalThis.fetch = realFetch;
 }
 console.log(`\n${passed}/${turns} beurten goed (${Math.round((passed / turns) * 100)}%)${useAi ? ', met AI-model' : ', zonder AI-model'}`);
 if (knownTurns) console.log(`Bekende grenzen: ${knownStillFailing} van ${knownTurns} falen zoals verwacht${fixedKnown.length ? `; lukt nu wel: ${fixedKnown.join(', ')}` : ''}`);

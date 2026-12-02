@@ -17,7 +17,26 @@ const SUNDAY_FACT =
   'Nee, dat klopt niet overal. In de gemeentelijke garages betaal je op zondag gewoon: tot 12:00 het avondtarief van € 1,50 per uur, daarna het gewone tarief. Alleen garage Sint Josephstraat is op zondag tot 14:00 gratis. In de betaalzones verschilt het per zone. Noem je bestemming en de tijd, dan reken ik het voor je uit.';
 const EVENING_FACT =
   "Nee, dat klopt niet overal. In de gemeentelijke garages betaal je 's avonds en 's nachts € 1,50 per uur, met een maximum van € 7,50 (op donderdag pas vanaf 21:00). In de betaalzones verschilt het per zone. Noem je bestemming en de tijd, dan reken ik het voor je uit.";
-const NO_OCCUPANCY = 'Van de meeste garages en zones is geen actuele bezetting bekend; alleen een paar P+R-terreinen geven die door.';
+// Persoonlijke gegevens die we niet nodig hebben (datablad, vraag 5)
+const PERSONAL = [
+  ['een e-mailadres', /\b[\w.+-]+@[\w-]+\.[\w.-]+\b/g],
+  ['een telefoonnummer', /(?:\+31|\b0031|\b0)[\s-]?6[\s-]?(?:\d[\s-]?){8}\b|(?:\+31|\b0)\d{2}[\s-]?\d{7}\b/g],
+  // Nederlandse kentekens: drie groepjes letters/cijfers met streepjes, met minstens één letter en één cijfer
+  ['een kenteken', /\b(?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9]{1,3}-[A-Z0-9]{2,3}-[A-Z0-9]{1,2}\b/gi],
+];
+export function stripPersonal(text) {
+  let clean = String(text ?? '');
+  const removed = [];
+  for (const [label, re] of PERSONAL) {
+    if (re.test(clean)) {
+      removed.push(label);
+      clean = clean.replace(re, ' ');
+    }
+    re.lastIndex = 0;
+  }
+  return { clean: clean.replace(/\s+/g, ' ').trim(), removed };
+}
+const NO_OCCUPANCY ='Van de meeste garages en zones is geen actuele bezetting bekend; alleen een paar P+R-terreinen geven die door.';
 
 const AI_NOTE = 'Gevonden met AI: een taalmodel dat in je browser draait, in onze eigen lijst met bedrijven uit OpenStreetMap. AI kan zich vergissen. Klopt het niet? Typ dan de naam van de zaak.';
 // Dingen die niet in onze data zitten: eerlijk zeggen in plaats van het AI-model iets te laten gokken
@@ -291,6 +310,7 @@ export function createSmartAssistant({ api, state, applySearch, searchSummary, f
     if (query.replace(/\s/g, '').length < 3) return fallback;
     pendingTrip = { parsed, at: Date.now() };
     if (semantic.status() !== 'ready') {
+      if (fallback.intent === 'offline') return fallback; // zonder internet kan het model ook niet laden
       if (!semantic.consented?.()) {
         return {
           intent: 'ai_offer',
@@ -403,8 +423,12 @@ export function createSmartAssistant({ api, state, applySearch, searchSummary, f
 
   // ---------- Hoofdlogica ----------
   async function turn(text) {
-    const r = await route(text);
+    // Persoonlijke gegevens (kenteken, telefoonnummer, e-mailadres) halen we eruit vóórdat er iets
+    // gebeurt, zodat ze ook niet als zoekterm naar PDOK gaan. En we zeggen dat we het gedaan hebben.
+    const { clean, removed } = stripPersonal(text);
+    const r = await route(clean);
     if (r?.text && ['search', 'refine', 'ai_search', 'detail', 'claim'].includes(r.intent)) lastSaid = r.text.split('\n')[0].replace(/\*\*/g, '').trim();
+    if (removed.length && r) r.text = `Je typte iets dat op ${removed.join(' en ')} lijkt. Dat heb ik niet nodig, dus ik heb het weggelaten en nergens heen gestuurd.\n\n${r.text ?? ''}`;
     return r;
   }
 
@@ -492,8 +516,13 @@ export function createSmartAssistant({ api, state, applySearch, searchSummary, f
     // Lukt het de vaste regels niet, dan probeert viaAi het met het AI-model (als dat er is).
     let dest;
     let aiHit = null;
+    // Kon het adres niet worden opgezocht omdat er geen internet is? Dan zeggen we dat, niet "niet gevonden".
+    const offlineFallback = {
+      intent: 'offline',
+      text: `Zoeken naar "${parsed.destination}" lukt nu niet: er is geen internetverbinding. Winkels en bekende plekken kan ik wel vinden, want die staan al in de app. Probeer bijvoorbeeld **2 uur bij de HEMA**.`,
+    };
     const tryAi = async (fallback) => {
-      const r = await viaAi(text, parsed, fallback);
+      const r = await viaAi(text, parsed, parsed.lookupOffline && !parsed.place ? offlineFallback : fallback);
       if (r.dest) aiHit = r;
       return r;
     };

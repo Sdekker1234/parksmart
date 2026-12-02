@@ -90,6 +90,18 @@ export async function suggest(q) {
 // Eén beste treffer voor vrije tekst (gebruikt door de AI-zoekfunctie).
 // Bij een bedrijf met meerdere vestigingen staan de andere in `alternatives`.
 export async function searchOne(q) {
+  return (await searchOneInfo(q)).result;
+}
+
+// Zelfde zoektocht, maar zegt er ook bij of het adres-zoeken mislukte doordat er geen internet was.
+// Dan moet de app "geen verbinding" zeggen, niet "niet gevonden".
+export async function searchOneInfo(q) {
+  let offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  const result = await searchOneInner(q, () => (offline = true));
+  return { result, offline: !result && offline };
+}
+
+async function searchOneInner(q, markOffline) {
   // Volgorde: exacte snelkeuze ("station") > bedrijf op naam+straat ("Jumbo Markt") > overige snelkeuze > bedrijf.
   const nq = norm(q);
   const exact = LANDMARKS.find((l) => norm(l.label) === nq || l.aliases.some((a) => norm(a) === nq));
@@ -120,7 +132,7 @@ export async function searchOne(q) {
       if (tail.length) return { ...tail[0], note: `Geen "${words.slice(0, i).join(' ')}" gevonden; ik gebruik ${tail[0].label}.` };
     }
   } catch {
-    /* door naar Nominatim */
+    markOffline(); // PDOK niet bereikbaar; door naar Nominatim
   }
   try {
     const nm = await nominatim(q);

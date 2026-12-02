@@ -6,7 +6,7 @@ import { loadSpdp, spdpStatus, setLiveProvider } from '../engine/spdp.js';
 import { loadOsm, osmStatus } from '../engine/osm.js';
 import { loadPlaces, placesStatus } from '../engine/places.js';
 import { search, zonesForMap } from '../engine/search.js';
-import { suggest, searchOne, reverseLabel } from '../engine/geocode.js';
+import { suggest, searchOneInfo, reverseLabel } from '../engine/geocode.js';
 import { parseArrival } from '../engine/pricing.js';
 import { parseRules, adviceRules } from '../engine/rules.js';
 import { inBBox } from '../engine/geo.js';
@@ -104,7 +104,7 @@ export const localApi = {
 
   async geocode(q) {
     await ensure();
-    return { result: await searchOne(String(q).slice(0, 120)) };
+    return searchOneInfo(String(q).slice(0, 120));
   },
 
   async reverse(lat, lon) {
@@ -123,8 +123,9 @@ export const localApi = {
   async aiParse(text) {
     await ensure();
     const parsed = { ...parseRules(String(text).slice(0, 500), nowNL()), source: 'rules' };
-    const place = parsed.destination && !(parsed.topic === 'off_topic' && parsed.destination_guess) ? await searchOne(parsed.destination) : null; // onzin niet opzoeken
-    return { ...parsed, place, placeInCity: place ? inBBox(place, CITY.bbox) : null };
+    const lookup = parsed.destination && !(parsed.topic === 'off_topic' && parsed.destination_guess) ? await searchOneInfo(parsed.destination) : { result: null, offline: false }; // onzin niet opzoeken
+    const place = lookup.result;
+    return { ...parsed, place, placeInCity: place ? inBBox(place, CITY.bbox) : null, lookupOffline: lookup.offline };
   },
 
   async advice(payload) {

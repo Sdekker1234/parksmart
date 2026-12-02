@@ -374,7 +374,8 @@ async function geocodeFree(text) {
   const q = text.trim();
   if (q.length < 2) return;
   try {
-    const { result } = await api.geocode(q);
+    const { result, offline } = await api.geocode(q);
+    if (!result && offline) return showMessage(`Zoeken naar "${q}" lukt nu niet: er is geen internetverbinding. Winkels en bekende plekken kun je wel gewoon zoeken, en de prijzen worden gewoon berekend.`, true);
     if (!result) return showMessage(`Ik kan "${q}" niet vinden in Den Bosch. Probeer een winkelnaam, straatnaam of kies een punt op de kaart.`, true);
     setDestination(toDest(result));
   } catch {

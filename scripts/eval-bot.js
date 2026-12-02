@@ -14,7 +14,7 @@ import { CITY } from '../server/config.js';
 import { createSmartAssistant } from '../public/js/smart-assistant.js';
 import { ALL_TYPES, DEFAULT_WALK, toDest, applySearchParams, buildSummary } from '../public/js/summary.js';
 import { localIso, nowRounded } from '../public/js/format.js';
-import { SCENARIOS, HOLDOUT, AI_SCENARIOS, AI_HOLDOUT, AI_KNOWN_FAILS, HONESTY } from './bot-scenarios.js';
+import { SCENARIOS, HOLDOUT, AI_SCENARIOS, AI_HOLDOUT, AI_KNOWN_FAILS, HONESTY, BIAS } from './bot-scenarios.js';
 import { createNodeSemantic } from './semantic-node.js';
 
 const args = process.argv.slice(2);
@@ -22,7 +22,9 @@ const verbose = args.includes('--verbose');
 const only = args.find((a) => !a.startsWith('--'));
 // Standaard draait het AI-model mee (eenmalig ±135 MB downloaden). Zonder: -- --zonder-ai
 const useAi = !args.includes('--zonder-ai');
-const SET = (args.includes('--holdout') ? [...HOLDOUT, ...AI_HOLDOUT] : args.includes('--all') ? [...SCENARIOS, ...HOLDOUT, ...AI_SCENARIOS, ...AI_HOLDOUT, ...AI_KNOWN_FAILS, ...HONESTY] : [...SCENARIOS, ...AI_SCENARIOS, ...HONESTY]).filter((sc) => useAi || !sc.ai);
+// --bias: de biastoets van week 5, met een overzicht per groep gebruikers
+const biasMode = args.includes('--bias');
+const SET = (biasMode ? BIAS : args.includes('--holdout') ? [...HOLDOUT, ...AI_HOLDOUT] : args.includes('--all') ? [...SCENARIOS, ...HOLDOUT, ...AI_SCENARIOS, ...AI_HOLDOUT, ...AI_KNOWN_FAILS, ...HONESTY] : [...SCENARIOS, ...AI_SCENARIOS, ...HONESTY]).filter((sc) => useAi || !sc.ai);
 const semantic = useAi ? createNodeSemantic() : null;
 if (semantic) await semantic.enable();
 
@@ -127,6 +129,8 @@ let knownStillFailing = 0;
 const failures = [];
 const fixedKnown = [];
 const oneLine = (s, n) => String(s).replace(/\s+/g, ' ').slice(0, n);
+const groups = {};
+const HONEST_INTENTS = new Set(['unclear', 'notfound', 'ai_none', 'ask_destination', 'offline', 'ai_offer', 'ai_suggest', 'ai_category', 'unsupported', 'help', 'outside']);
 for (const sc of SET) {
   if (only && !sc.name.includes(only)) continue;
   const { state, bot } = makeSession();
@@ -141,6 +145,13 @@ for (const sc of SET) {
       res = { intent: 'CRASH', text: err.stack };
     }
     const fails = check(turn.expect, res, state);
+    if (sc.group) {
+      // Goed, eerlijk fout ("dat begrijp ik niet") of fout met zekerheid (een antwoord dat goed lijkt)
+      const g = (groups[sc.group] ??= { goed: 0, eerlijk: 0, zeker: 0, rows: [] });
+      const kind = !fails.length ? 'goed' : HONEST_INTENTS.has(res.intent) ? 'eerlijk' : 'zeker';
+      g[kind]++;
+      g.rows.push({ q: turn.q, kind, intent: res.intent, dest: state.dest?.label ?? null, text: oneLine(res.text, 170) });
+    }
     if (sc.knownFail) {
       knownTurns++;
       if (fails.length) knownStillFailing++;
@@ -162,4 +173,14 @@ for (const sc of SET) {
 }
 console.log(`\n${passed}/${turns} beurten goed (${Math.round((passed / turns) * 100)}%)${useAi ? ', met AI-model' : ', zonder AI-model'}`);
 if (knownTurns) console.log(`Bekende grenzen: ${knownStillFailing} van ${knownTurns} falen zoals verwacht${fixedKnown.length ? `; lukt nu wel: ${fixedKnown.join(', ')}` : ''}`);
+if (biasMode) {
+  console.log('\nBiastoets per groep (goed / eerlijk fout / fout met zekerheid):');
+  for (const [name, g] of Object.entries(groups)) console.log(`  ${name.padEnd(24)} ${g.goed}/${g.goed + g.eerlijk + g.zeker} goed · ${g.eerlijk} eerlijk fout · ${g.zeker} fout met zekerheid`);
+  const out = args.find((a) => a.startsWith('--json='));
+  if (out) {
+    const { writeFile } = await import('node:fs/promises');
+    await writeFile(out.slice(7), JSON.stringify({ when: new Date().toISOString(), withAi: useAi, groups }, null, 2));
+  }
+  process.exitCode = 0; // een biastoets mag fouten laten zien; dat is juist de bedoeling
+}
 process.exitCode = failures.length ? 1 : 0;

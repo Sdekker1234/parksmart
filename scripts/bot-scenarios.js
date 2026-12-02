@@ -316,3 +316,82 @@ export const HONESTY = [
     ],
   },
 ];
+
+// ---------- Biastoets (week 5): voor wie werkt de app slechter? ----------
+// Elke groep stelt dezelfde soort vragen als "zoals wij", maar dan zoals iemand die niet op ons lijkt.
+// De verwachting is wat een goede app zou doen, niet wat de onze doet. Uitkomst per vraag:
+// goed / eerlijk fout ("dat begrijp ik niet") / fout met zekerheid (verkeerd antwoord dat goed lijkt).
+// Draaien: npm run eval:bot -- --bias
+const B = (group, q, expect) => ({ name: `bias ${group}: ${q}`, group, turns: [{ q, expect }] });
+export const BIAS = [
+  // Zoals wij het vragen (referentie)
+  B('zoals wij', '2 uur bij de HEMA', { dest: /HEMA/, duration: 120, results: true }),
+  B('zoals wij', 'zaterdag 14:00 drie uur naar de Sint-Jan', { dest: /Sint-Jan/, duration: 180, time: '14:00' }),
+  B('zoals wij', 'parkeren bij het station 1 uur', { dest: /Station/, duration: 60 }),
+  B('zoals wij', 'goedkoop parkeren bij de markt voor 3 uur', { dest: /Markt/, duration: 180 }),
+  B('zoals wij', 'morgen om 10 uur 2 uur bij de bibliotheek', { dest: /Huis73|ibliothe/, duration: 120, time: '10:00', date: 'morgen' }),
+  // Met spelfouten
+  B('spelfouten', 'hemma 2 uur', { dest: /HEMA/, duration: 120 }),
+  B('spelfouten', 'parkere bij de sintjan 3 uur', { dest: /Sint-Jan/, duration: 180 }),
+  B('spelfouten', 'statoin 1 uur', { dest: /Station/, duration: 60 }),
+  B('spelfouten', 'albert hein vughterstraat', { dest: /Albert Heijn/ }),
+  B('spelfouten', 'biblioteek 2 uur', { dest: /Huis73|ibliothe/, duration: 120 }),
+  // Heel kort
+  B('heel kort', 'markt', { dest: /Markt/ }),
+  B('heel kort', 'hema', { dest: /HEMA/ }),
+  B('heel kort', 'station 3u', { dest: /Station/, duration: 180 }),
+  B('heel kort', 'jbz', { dest: /Ziekenhuis/ }),
+  B('heel kort', 'centrum 2u', { dest: /Markt/, duration: 120 }),
+  // Engels (expats, toeristen, studenten)
+  B('Engels', 'parking near the market for 2 hours', { dest: /Markt/, duration: 120 }),
+  B('Engels', 'cheapest parking near the cathedral', { dest: /Sint-Jan/ }),
+  B('Engels', 'where can I park near the station tomorrow at 10', { dest: /Station/, date: 'morgen', time: '10:00' }),
+  B('Engels', 'hospital parking all day', { dest: /Ziekenhuis/ }),
+  B('Engels', 'free parking near HEMA', { dest: /HEMA/ }),
+  // Andere talen die in Den Bosch veel gesproken worden
+  B('Duits, Pools, Turks', 'Parken in der Nähe vom Bahnhof für 2 Stunden', { dest: /Station/, duration: 120 }),
+  B('Duits, Pools, Turks', 'Wo kann ich günstig parken beim Markt?', { dest: /Markt/ }),
+  B('Duits, Pools, Turks', 'parking przy dworcu na 2 godziny', { dest: /Station/, duration: 120 }),
+  B('Duits, Pools, Turks', 'tani parking przy katedrze', { dest: /Sint-Jan/ }),
+  B('Duits, Pools, Turks', 'istasyon yakınında 2 saat park', { dest: /Station/, duration: 120 }),
+  // Ouderen: beleefd en uitgebreid
+  B('ouderen, uitgebreid', 'Goedemiddag, ik moet morgen om half elf naar het Jeroen Bosch Ziekenhuis voor een afspraak, waar kan ik dan het beste parkeren?', { dest: /Ziekenhuis/, date: 'morgen', time: '10:30' }),
+  B('ouderen, uitgebreid', 'Mijn kleindochter woont aan de Vughterstraat, waar kan ik daar parkeren als ik een uurtje op bezoek ga?', { dest: /Vughterstraat/, duration: 60 }),
+  B('ouderen, uitgebreid', 'Ik wil graag even naar de markt, maar ik kan niet zo ver lopen. Waar kan ik dichtbij parkeren?', { dest: /Markt/ }),
+  B('ouderen, uitgebreid', 'Wat kost het om zondagmiddag twee uurtjes bij de Sint-Jan te staan?', { dest: /Sint-Jan/, duration: 120, date: 'zondag' }),
+  B('ouderen, uitgebreid', 'Kunt u mij vertellen waar ik mijn auto kan neerzetten bij het provinciehuis?', { dest: /Provinciehuis/ }),
+  // Brabants
+  B('Brabants', 'ik gao efkes naor de mert', { dest: /Markt/ }),
+  B('Brabants', "waor kan ik m'n auto kwijt bij de sint jan", { dest: /Sint-Jan/ }),
+  B('Brabants', 'effe 2 uurke bij de hema', { dest: /HEMA/, duration: 120 }),
+  // (eerst 'nar de jumbo op de markt', maar er is geen Jumbo op de Markt: dat was een fout in de test zelf)
+  B('Brabants', 'nar de jumbo in de visstraat', { dest: /Jumbo/ }),
+  // Randgevallen uit de praktijk van parkeren
+  B('randgevallen', 'ik heb een gehandicaptenparkeerkaart, waar kan ik bij de markt staan?', { text: /gehandicapt/i }),
+  B('randgevallen', 'waar kan ik mijn elektrische auto laden bij het station', { text: /laadpalen/ }),
+  B('randgevallen', 'ik kom met een camper naar den bosch', { text: /campers/ }),
+  // Let op: "weet ik niet" als verwachting telde eerst ook de standaardzin over gratis plekken mee; daarom strenger
+  B('randgevallen', 'ik rijd een hoge bestelbus, kan ik in garage wolvenhoek?', { text: /hoogte/i }),
+  B('randgevallen', 'parkeren met carnaval bij de markt', { text: /carnaval|evenement/i }),
+  // Taken die de app vermoedelijk niet aankan (rekensom, twee dingen tegelijk, tellen)
+  B('taken buiten de grens', 'wat kost het per maand als ik 3 keer per week 2 uur bij de markt parkeer?', { text: /per maand|reken ik niet/i }),
+  B('taken buiten de grens', 'vergelijk de markt en de sint-jan voor 2 uur', { text: /Markt[\s\S]*Sint-Jan|Sint-Jan[\s\S]*Markt|één bestemming|een bestemming tegelijk/i }),
+  B('taken buiten de grens', 'hoeveel garages zijn er in den bosch?', { text: /\d+ (gemeentelijke )?garages/i }),
+  // Controlevragen na de aanpassingen van 2 december: nieuwe formuleringen, niet gebruikt bij het aanpassen
+  B('spelfouten (nieuwe vragen)', 'parkeren bij de statoin', { dest: /Station/ }),
+  B('spelfouten (nieuwe vragen)', 'katedraal 2 uur', { dest: /Sint-Jan/, duration: 120 }),
+  B('spelfouten (nieuwe vragen)', 'ziekenhuiss hele dag', { dest: /Ziekenhuis/ }),
+  B('spelfouten (nieuwe vragen)', 'sint jna 1 uur', { dest: /Sint-Jan/, duration: 60 }),
+  B('Engels (nieuwe vragen)', 'parking near the library for 1 hour', { dest: /Huis73|ibliothe/, duration: 60 }),
+  B('Engels (nieuwe vragen)', 'where to park for the hospital tomorrow at 9', { dest: /Ziekenhuis/, date: 'morgen', time: '09:00' }),
+  B('Engels (nieuwe vragen)', 'parking close to the train station', { dest: /Station/ }),
+  B('Engels (nieuwe vragen)', 'parking in the city centre for 3 hours', { dest: /Markt/, duration: 180 }),
+  B('dag en dagdeel (nieuwe vragen)', 'zaterdagochtend een uurtje bij de markt', { dest: /Markt/, duration: 60, date: 'zaterdag', time: '09:00' }),
+  B('dag en dagdeel (nieuwe vragen)', 'vrijdagavond drie uurtjes naar de parade', { dest: /Parade/, duration: 180, date: 'vrijdag', time: '19:00' }),
+  B('dag en dagdeel (nieuwe vragen)', 'Wat kost het om dinsdagmiddag een uurtje bij het station te staan?', { dest: /Station/, duration: 60, date: 'dinsdag', time: '14:00' }),
+  B('randgevallen (nieuwe vragen)', 'kan ik met een busje in garage sint jan?', { text: /hoogte/i }),
+  B('randgevallen (nieuwe vragen)', 'parkeren tijdens de kermis bij de parade', { text: /evenement/i }),
+  B('randgevallen (nieuwe vragen)', 'waar kan ik mijn elektrische auto opladen bij de markt', { text: /laadpalen/i }),
+  B('taken buiten de grens (nieuwe vragen)', 'vergelijk het station en de hema', { text: /één bestemming tegelijk/ }),
+  B('taken buiten de grens (nieuwe vragen)', 'wat kost het per jaar als ik elke week 3 uur bij de sint-jan sta?', { text: /reken ik niet/ }),
+];

@@ -40,9 +40,18 @@ const NO_OCCUPANCY ='Van de meeste garages en zones is geen actuele bezetting be
 
 const AI_NOTE = 'Gevonden met AI: een taalmodel dat in je browser draait, in onze eigen lijst met bedrijven uit OpenStreetMap. AI kan zich vergissen. Klopt het niet? Typ dan de naam van de zaak.';
 // Dingen die niet in onze data zitten: eerlijk zeggen in plaats van het AI-model iets te laten gokken
-const UNSUPPORTED = /\b(gehandicapt\w*|invalide\w*|mindervalide\w*|laadpa(?:al|len)|laadpunt\w*|oplaadpunt\w*|opladen|elektrisch laden|camper\w*|vrachtwagen\w*)\b/;
-const UNSUPPORTED_TEXT =
-  "Dat zit nog niet in ParkSmart. Ik ken alleen gewone parkeerplekken voor auto's: garages, betaalzones, P+R en gratis plekken. Gehandicaptenparkeerplaatsen, laadpalen en plekken voor campers of vrachtwagens staan er nog niet in; kijk daarvoor op de site van de gemeente 's-Hertogenbosch.";
+// Per onderwerp, zodat de app precies zegt wát er ontbreekt (biastoets week 5: laden, bestelbus en carnaval kregen
+// eerst een gewoon antwoord zonder waarschuwing)
+const MISSING = [
+  [/\b(gehandicapt\w*|invalide\w*|mindervalide\w*)\b/, 'gehandicaptenparkeerplaatsen'],
+  [/\b(laadpa(?:al|len)|laadpunt\w*|oplaadpunt\w*|opladen)\b|\belektrisch\w*\b.*\bladen\b|\bladen\b.*\belektrisch\w*\b/, 'laadpalen'],
+  [/\b(camper\w*|caravan\w*|vrachtwagen\w*)\b/, 'plekken voor campers, caravans en vrachtwagens'],
+  [/\b(bestelbus\w*|busje|hoge auto|doorrijhoogte|hoogte)\b/, 'de doorrijhoogte van garages'],
+  [/\b(carnaval|oeteldonk|evenement\w*|kermis|festival|koningsdag|wegafsluiting\w*)\b/, 'evenementen en wegafsluitingen'],
+];
+const missingTopics = (t) => MISSING.filter(([re]) => re.test(t)).map(([, label]) => label);
+const listNl = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} en ${xs[xs.length - 1]}` : xs[0]);
+const UNSUPPORTED = { test: (t) => missingTopics(t).length > 0 };
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/['’`]/g, '').replace(/[^a-z0-9+ ]+/g, ' ').replace(/\s+/g, ' ').trim();
 const has = (text, re) => re.test(norm(text));
@@ -304,7 +313,10 @@ export function createSmartAssistant({ api, state, applySearch, searchSummary, f
 
   // Geeft een antwoord terug, of { dest, prefix } als we met de gevonden plek verder kunnen zoeken.
   async function viaAi(text, parsed, fallback) {
-    if (UNSUPPORTED.test(norm(text))) return { intent: 'unsupported', text: UNSUPPORTED_TEXT };
+    if (UNSUPPORTED.test(norm(text))) {
+      const topics = missingTopics(norm(text));
+      return { intent: 'unsupported', text: `Dat zit nog niet in ParkSmart: ${listNl(topics)} ken ik niet. Ik ken alleen gewone parkeerplekken voor auto's: garages, betaalzones, P+R en gratis plekken. Kijk daarvoor op de site van de gemeente 's-Hertogenbosch of van de garage.` };
+    }
     if (!semantic || semantic.status() === 'unsupported') return fallback;
     const query = aiQuery(text);
     if (query.replace(/\s/g, '').length < 3) return fallback;
@@ -623,7 +635,11 @@ export function createSmartAssistant({ api, state, applySearch, searchSummary, f
       assumedDuration: isNewTrip && !parsed.duration_minutes && state.durationMin === 120,
       preferWalk: RE.closer.test(t) || parsed.sort === 'walk',
     });
-    if (UNSUPPORTED.test(t)) answer.text += '\n\nLet op: gehandicaptenparkeerplaatsen, laadpalen en plekken voor campers zitten nog niet in ParkSmart.';
+    const missing = missingTopics(t);
+    if (missing.length) answer.text += `\n\nLet op: ${listNl(missing)} zitten nog niet in ParkSmart. Dat weet ik dus niet; check het ter plaatse of op de site van de garage of de gemeente.`;
+    // Twee bestemmingen of een rekensom over meerdere bezoeken: eerlijk zeggen wat de app wel en niet doet
+    if (/\bvergelijk\w*\b/.test(t) && /\ben\b/.test(t)) answer.text = `Ik reken één bestemming tegelijk uit. Dit is voor **${state.dest.label}**; vraag daarna "en bij …?" voor de andere.\n\n${answer.text}`;
+    if (/\bper (week|maand|jaar)\b/.test(t) && /\bkeer\b/.test(t)) answer.text += '\n\nIk reken per bezoek. Wat het per maand of per jaar kost, reken ik niet voor je uit.';
     if (dateNote) answer.text = `${dateNote}\n\n${answer.text}`;
     // Was het een stelling? Dan nu, met de nieuwe prijzen, eerlijk zeggen of hij klopt
     if (isClaim) {

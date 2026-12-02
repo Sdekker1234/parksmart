@@ -21,6 +21,14 @@ const SYNONYMS = [
   [/\bbieb\b/g, 'bibliotheek'],
   [/\b(mac|mcd|mac donalds|mc donalds)\b/g, 'mcdonalds'],
   [/\bde stad\b/g, 'centrum'],
+  [/\b(sintjan|st\.? ?jan|sint-jans)\b/g, 'sint jan'],
+  // Engelse woorden voor bekende plekken (biastoets week 5: "market" werd de winkel "Keskin Market")
+  [/\bthe market( square)?\b/g, 'markt'],
+  [/\b(the )?cathedral\b/g, 'sint jan'],
+  [/\b(the )?hospital\b/g, 'ziekenhuis'],
+  [/\b(the )?(train|railway) station\b/g, 'station'],
+  [/\bthe library\b/g, 'bibliotheek'],
+  [/\b(the )?city cent(er|re)\b/g, 'centrum'],
 ];
 
 // Andere gemeenten (Rosmalen, Empel, Engelen en Nuland horen bij Den Bosch en staan hier dus niet in).
@@ -98,9 +106,11 @@ export function parseRules(input, now) {
           out.date = addDays(toMonday + ((WEEKDAYS.indexOf(m[1]) + 6) % 7));
         }))
           if (!take(/\bvolgende week\b/, () => (out.date = addDays(7))))
-            take(new RegExp(`\\b(?:aanstaande |komende |deze )?(${WEEKDAYS.join('|')}|${Object.keys(EN_DAYS).join('|')})\\b`), (m) => {
+            // Ook "zondagmiddag", "vrijdagavond" (biastoets week 5: die werden stil genegeerd)
+            take(new RegExp(`\\b(?:aanstaande |komende |deze )?(${WEEKDAYS.join('|')}|${Object.keys(EN_DAYS).join('|')})(ochtend|morgen|middag|avond)?\\b`), (m) => {
               const target = WEEKDAYS.includes(m[1]) ? WEEKDAYS.indexOf(m[1]) : EN_DAYS[m[1]];
               out.date = addDays((target - base.getUTCDay() + 7) % 7);
+              if (m[2]) dayPart = m[2] === 'morgen' ? 'ochtend' : m[2];
             });
 
   // Tijd. "om 3 uur" / "half 3" betekent overdag bijna altijd 15:00 / 14:30, tenzij 's nachts/'s ochtends.
@@ -110,7 +120,8 @@ export function parseRules(input, now) {
   if (!take(new RegExp(`${pre}\\bkwart over (\\d{1,2})\\b`), (m) => (out.time = `${pad(dayHour(num(m[1]) % 24))}:15`)))
     if (!take(new RegExp(`${pre}\\bkwart voor (\\d{1,2})\\b`), (m) => (out.time = `${pad(dayHour((num(m[1]) + 23) % 24))}:45`)))
       if (!take(new RegExp(`${pre}\\bhalf (\\d{1,2})\\b(?! uur)`), (m) => (out.time = `${pad(dayHour((num(m[1]) + 23) % 24))}:30`)))
-        take(/\b(?:om|vanaf|rond|tegen|van|at)\s+(\d{1,2})(?:[:.u](\d{2}))?\s*(?:uur|u)?\b(?!\s*(?:lang|parkeren))/, (m) => {
+        // "om 2 uur" is een tijd, maar "om twee uurtjes te staan" een duur: na uurtje(s)/uren nooit een tijd
+        take(/\b(?:om|vanaf|rond|tegen|van|at)\s+(\d{1,2})(?!\s*(?:uurtjes?|uren)\b)(?:[:.u](\d{2}))?\s*(?:uur|u)?\b(?!\s*(?:lang|parkeren))/, (m) => {
           const h = num(m[1]);
           if (h <= 24) out.time = `${pad(m[2] ? h % 24 : dayHour(h % 24))}:${m[2] ?? '00'}`;
         });

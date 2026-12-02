@@ -12,7 +12,8 @@
     "build:pages": "node scripts/build-pages.js",
     "live": "node scripts/fetch-live.js",
     "eval:bot": "node scripts/eval-bot.js",
-    "semantic": "node scripts/build-semantic.js"
+    "semantic": "node scripts/build-semantic.js",
+    "bias": "node scripts/eval-bot.js --bias"
   },
   "engines": {
     "node": "24.x"

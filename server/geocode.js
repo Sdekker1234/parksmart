@@ -3,7 +3,7 @@
 import { CITY, LANDMARKS } from './config.js';
 import { fetchJson } from './cache.js';
 import { inBBox } from './geo.js';
-import { searchPlaces, placeInfo, branchesOf, STRONG_MATCH } from './places.js';
+import { searchPlaces, placeInfo, branchesOf, STRONG_MATCH, editDistance } from './places.js';
 
 const PDOK = 'https://api.pdok.nl/bzk/locatieserver/search/v3_1';
 const FQ = `gemeentenaam:"${CITY.name}"`;
@@ -24,13 +24,18 @@ const parsePoint = (wkt) => {
 
 const hasPhrase = (text, phrase) => new RegExp(`(^| )${phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( |$)`).test(text);
 
+// Eén tikfout in een woord van minstens 5 letters mag ("statoin", "kathedraal" → "katedraal")
+const typoMatch = (nq, alias) => {
+  const aw = alias.split(' ');
+  return aw.length === 1 && alias.length >= 5 && nq.split(' ').some((w) => w.length >= 5 && editDistance(w, alias, 1) <= 1);
+};
 function landmarkMatches(q) {
   const nq = norm(q);
   if (nq.length < 2) return [];
   return LANDMARKS.filter(
     (l) =>
       norm(l.label).includes(nq) ||
-      l.aliases.some((a) => norm(a).startsWith(nq) || hasPhrase(nq, norm(a))),
+      l.aliases.some((a) => norm(a).startsWith(nq) || hasPhrase(nq, norm(a)) || typoMatch(nq, norm(a))),
   )
     .slice(0, 4)
     .map((l) => ({ id: l.id, label: l.label, kind: 'Bezienswaardigheid', lat: l.lat, lon: l.lon }));

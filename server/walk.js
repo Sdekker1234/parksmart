@@ -10,7 +10,53 @@ import { loadWithFallback } from './cache.js';
 
 export const KINDS = ['water', 'spoor', 'snelweg'];
 export const PASS_CAP_M = 1500; // verder dan dit naar een doorgang telt niet zwaarder mee
-export const FEATURES = ['afstand', ...KINDS.map((k) => `oversteken ${k}`), ...KINDS.map((k) => `afstand tot doorgang ${k}`)];
+export const FEATURES = ['afstand', ...KINDS.map((k) => `oversteken ${k}`), ...KINDS.map((k) => `afstand tot doorgang ${k}`), 'afstand tot pad bij bestemming', 'afstand tot pad bij parkeerplek'];
+export const PATH_CELL_M = 25; // padenkaart: vakjes van 25 bij 25 meter
+export const PATH_CAP_M = 300; // verder dan dit van een pad telt niet zwaarder mee
+
+// Padenkaart maken (alleen bij het trainen): in welke vakjes ligt een weg of pad uit het looppadennetwerk
+export function buildPathGrid({ nodes, ways }, origin) {
+  const kx = kLon(origin.lat);
+  const pts = {};
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const [id, [lat, lon]] of Object.entries(nodes)) {
+    const x = (lon - origin.lon) * kx;
+    const y = (lat - origin.lat) * K_LAT;
+    pts[id] = [x, y];
+    if (x < minX) minX = x;
+    if (y < minY) minY = y;
+    if (x > maxX) maxX = x;
+    if (y > maxY) maxY = y;
+  }
+  const C = PATH_CELL_M;
+  const x0 = Math.floor(minX / C);
+  const y0 = Math.floor(minY / C);
+  const w = Math.floor(maxX / C) - x0 + 1;
+  const h = Math.floor(maxY / C) - y0 + 1;
+  const bits = new Uint8Array(Math.ceil((w * h) / 8));
+  const set = (x, y) => {
+    const i = (Math.floor(y / C) - y0) * w + (Math.floor(x / C) - x0);
+    bits[i >> 3] |= 1 << (i & 7);
+  };
+  for (const way of ways) {
+    for (let k = 0; k < way.n.length - 1; k++) {
+      const a = pts[way.n[k]];
+      const b = pts[way.n[k + 1]];
+      if (!a || !b) continue;
+      const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (C / 2)));
+      for (let s = 0; s <= steps; s++) set(a[0] + ((b[0] - a[0]) * s) / steps, a[1] + ((b[1] - a[1]) * s) / steps);
+    }
+  }
+  return { cell: C, x0, y0, w, h, bits: Buffer.from(bits).toString('base64') };
+}
+
+function decodeBits(b64) {
+  if (typeof atob === 'function') return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  return new Uint8Array(Buffer.from(b64, 'base64'));
+}
 
 let state = null;
 
@@ -19,7 +65,7 @@ const K_LAT = 110574;
 const kLon = (lat) => Math.cos((lat * Math.PI) / 180) * 111320;
 
 // Obstakels en doorgangen klaarzetten: lijnen in meters met een omhullende rechthoek, doorgangen in een raster
-export function prepareGeo({ barriers = [], passages = [] }, origin = { lat: 51.69, lon: 5.3 }) {
+export function prepareGeo({ barriers = [], passages = [], pathGrid = null }, origin = { lat: 51.69, lon: 5.3 }) {
   const kx = kLon(origin.lat);
   const P = (lat, lon) => [(lon - origin.lon) * kx, (lat - origin.lat) * K_LAT];
   const lines = barriers.map((b) => {
@@ -36,7 +82,31 @@ export function prepareGeo({ barriers = [], passages = [] }, origin = { lat: 51.
     if (!grid.has(key)) grid.set(key, []);
     grid.get(key).push([x, y]);
   }
-  return { origin, kx, P, lines, grid, CELL };
+  const paths = pathGrid ? { ...pathGrid, bits: decodeBits(pathGrid.bits) } : null;
+  return { origin, kx, P, lines, grid, CELL, paths };
+}
+
+// Hoe ver ligt een punt van de dichtstbijzijnde weg of pad (volgens de padenkaart)? Zonder kaart: 0.
+function pathDistance(geo, x, y) {
+  const g = geo.paths;
+  if (!g) return 0;
+  const cx = Math.floor(x / g.cell) - g.x0;
+  const cy = Math.floor(y / g.cell) - g.y0;
+  const has = (i, j) => i >= 0 && j >= 0 && i < g.w && j < g.h && (g.bits[(j * g.w + i) >> 3] >> ((j * g.w + i) & 7)) & 1;
+  if (has(cx, cy)) return 0;
+  const maxR = Math.ceil(PATH_CAP_M / g.cell);
+  let best = PATH_CAP_M;
+  for (let r = 1; r <= maxR; r++) {
+    for (let i = cx - r; i <= cx + r; i++) {
+      for (let j = cy - r; j <= cy + r; j++) {
+        if (Math.max(Math.abs(i - cx), Math.abs(j - cy)) !== r || !has(i, j)) continue;
+        const d = Math.hypot((i + g.x0 + 0.5) * g.cell - x, (j + g.y0 + 0.5) * g.cell - y);
+        if (d < best) best = d;
+      }
+    }
+    if (best < r * g.cell) break; // verder weg kan niets dichterbij liggen
+  }
+  return best;
 }
 
 // Snijpunt van twee lijnstukken (of null)
@@ -105,13 +175,13 @@ export function walkFeatures(a, b, geo) {
       i = j + 1;
     }
   }
-  return [straight, ...KINDS.map((k) => n[k]), ...KINDS.map((k) => pass[k])];
+  return [straight, ...KINDS.map((k) => n[k]), ...KINDS.map((k) => pass[k]), pathDistance(geo, bx, by), pathDistance(geo, ax, ay)];
 }
 
 // Voorspelde loopafstand in meters: lineair model op de kenmerken, nooit korter dan hemelsbreed
 export function predictMeters(model, x) {
   let m = model.intercept;
-  for (let i = 0; i < x.length; i++) m += model.coef[i] * x[i];
+  for (let i = 0; i < x.length; i++) m += (model.coef[i] ?? 0) * x[i];
   return Math.max(x[0], m);
 }
 
@@ -122,7 +192,7 @@ export async function loadWalk() {
       throw new Error('alleen uit de momentopname');
     }, { fast: true });
     const d = s.data;
-    state = { model: { coef: d.coef, intercept: d.intercept }, geo: prepareGeo(d, d.origin), meta: { trainedAt: d.trainedAt, metrics: d.metrics, routes: d.counts?.routes } };
+    state = { model: { coef: d.coef, intercept: d.intercept }, geo: prepareGeo(d, d.origin), meta: { trainedAt: d.trainedAt, routes: d.counts?.routes } };
   } catch {
     state = null; // dan de vuistregel
   }

@@ -52,7 +52,7 @@ function parseMaxStay(v) {
 
 const normName = (s) => String(s || '').toLowerCase().replace(/parkeergarage|garage|q-park|\(.*?\)|'s[- ]hertogenbosch|[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 
-export async function search({ dest, arrival, durationMin }) {
+export async function search({ dest, arrival, durationMin, names = true }) {
   const ymd = ymdOf(arrival);
   const model = zoneModel(ymd);
   const ctx = { specialDays: specialDays(), fareParts: (d) => (zoneModel(d) ?? model).fareParts };
@@ -231,7 +231,8 @@ export async function search({ dest, arrival, durationMin }) {
   await Promise.all(
     topFree.map(async (o) => {
       if (o.name) return;
-      const street = await reverseStreet(o.lat, o.lon);
+      // names: false = geen straatnamen opzoeken (voor het verzamelen van trainingsdata; scheelt duizenden verzoeken)
+      const street = names ? await reverseStreet(o.lat, o.lon) : null;
       o.name = street ? `Gratis parkeren ${o.kind === 'Langs de weg' ? 'aan de' : 'bij'} ${street}` : `Gratis ${o.kind.toLowerCase()}`;
     }),
   );

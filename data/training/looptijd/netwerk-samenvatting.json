@@ -1,0 +1,25 @@
+{
+  "bron": "OpenStreetMap (ODbL), via Overpass API",
+  "opgehaald": "2026-12-03T08:47:48.536Z",
+  "punten": 84761,
+  "wegen": 21030,
+  "perSoort": {
+    "tertiary": 805,
+    "cycleway": 2728,
+    "track": 334,
+    "unclassified": 1274,
+    "path": 1241,
+    "service": 2852,
+    "residential": 3946,
+    "secondary": 570,
+    "footway": 6456,
+    "pedestrian": 385,
+    "steps": 308,
+    "primary": 7,
+    "bridleway": 2,
+    "living_street": 87,
+    "secondary_link": 33,
+    "traverser": 1,
+    "tertiary_link": 1
+  }
+}

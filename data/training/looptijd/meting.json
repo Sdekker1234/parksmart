@@ -1,15 +1,19 @@
 {
-  "wanneer": "2026-12-02T19:53:28.302Z",
+  "wanneer": "2026-12-03T08:51:12.022Z",
   "counts": {
-    "routes": 497,
-    "bestemmingen": 50,
-    "weggelaten": 3,
-    "metOversteek": 259,
+    "routes": 7413,
+    "bestemmingen": 495,
+    "weggelaten": 57,
+    "metOversteek": 4783,
+    "toetsRoutes": 497,
+    "toetsBestemmingen": 50,
     "obstakels": 541,
-    "doorgangen": 674
+    "doorgangen": 674,
+    "netwerkWegen": 21030
   },
-  "kruisvalidatie": {
+  "toets": {
     "vuistregel": {
+      "n": 497,
       "gemFoutMin": 1.62,
       "binnen1Min": 65,
       "binnen2Min": 80.9,
@@ -18,28 +22,87 @@
       "gemAfwijkingMin": -1.03
     },
     "vasteFactor": {
-      "gemFoutMin": 1.66,
-      "binnen1Min": 62,
-      "binnen2Min": 77.3,
-      "vijfOfMeerMis": 7.8,
-      "teKort": 12.1,
-      "gemAfwijkingMin": -0.18
+      "n": 497,
+      "gemFoutMin": 1.57,
+      "binnen1Min": 64.4,
+      "binnen2Min": 79.7,
+      "vijfOfMeerMis": 7.4,
+      "teKort": 13.1,
+      "gemAfwijkingMin": -0.43
     },
     "alleenAfstand": {
-      "gemFoutMin": 1.54,
-      "binnen1Min": 61.8,
-      "binnen2Min": 83.7,
-      "vijfOfMeerMis": 6,
-      "teKort": 11.3,
-      "gemAfwijkingMin": -0.04
+      "n": 497,
+      "gemFoutMin": 1.84,
+      "binnen1Min": 48.7,
+      "binnen2Min": 76.5,
+      "vijfOfMeerMis": 5.2,
+      "teKort": 8.5,
+      "gemAfwijkingMin": 0.7
+    },
+    "modelZonderPaden": {
+      "n": 497,
+      "gemFoutMin": 1.64,
+      "binnen1Min": 53.1,
+      "binnen2Min": 83.1,
+      "vijfOfMeerMis": 4.8,
+      "teKort": 8.9,
+      "gemAfwijkingMin": 0.51
     },
     "model": {
-      "gemFoutMin": 1.37,
-      "binnen1Min": 68.6,
-      "binnen2Min": 85.9,
-      "vijfOfMeerMis": 6,
-      "teKort": 9.9,
-      "gemAfwijkingMin": -0.05
+      "n": 497,
+      "gemFoutMin": 1.43,
+      "binnen1Min": 60.2,
+      "binnen2Min": 85.3,
+      "vijfOfMeerMis": 2.8,
+      "teKort": 7.6,
+      "gemAfwijkingMin": 0.42
+    }
+  },
+  "kruisvalidatie": {
+    "vuistregel": {
+      "n": 7413,
+      "gemFoutMin": 2.61,
+      "binnen1Min": 46.1,
+      "binnen2Min": 64.2,
+      "vijfOfMeerMis": 17.2,
+      "teKort": 29.5,
+      "gemAfwijkingMin": -1.64
+    },
+    "vasteFactor": {
+      "n": 7413,
+      "gemFoutMin": 2.53,
+      "binnen1Min": 44.4,
+      "binnen2Min": 62.7,
+      "vijfOfMeerMis": 16.7,
+      "teKort": 21.7,
+      "gemAfwijkingMin": -0.59
+    },
+    "alleenAfstand": {
+      "n": 7413,
+      "gemFoutMin": 2.58,
+      "binnen1Min": 37.4,
+      "binnen2Min": 61.4,
+      "vijfOfMeerMis": 15.1,
+      "teKort": 18.1,
+      "gemAfwijkingMin": 0
+    },
+    "modelZonderPaden": {
+      "n": 7413,
+      "gemFoutMin": 2.32,
+      "binnen1Min": 42.7,
+      "binnen2Min": 66.7,
+      "vijfOfMeerMis": 11.4,
+      "teKort": 16.7,
+      "gemAfwijkingMin": 0
+    },
+    "model": {
+      "n": 7413,
+      "gemFoutMin": 2.25,
+      "binnen1Min": 45.5,
+      "binnen2Min": 67.7,
+      "vijfOfMeerMis": 11.4,
+      "teKort": 16.3,
+      "gemAfwijkingMin": 0
     }
   },
   "model": {
@@ -50,23 +113,25 @@
       "oversteken snelweg",
       "afstand tot doorgang water",
       "afstand tot doorgang spoor",
-      "afstand tot doorgang snelweg"
+      "afstand tot doorgang snelweg",
+      "afstand tot pad bij bestemming",
+      "afstand tot pad bij parkeerplek"
     ],
     "coef": [
-      1.1581,
+      1.1416,
       0,
       0,
-      0,
-      0.6692,
-      1.4247,
-      0
+      96.3161,
+      0.6366,
+      0.7556,
+      0.5664,
+      2.113,
+      4.1607
     ],
-    "intercept": 98.2,
+    "intercept": 126,
     "weggelaten": [
       "oversteken water",
-      "oversteken spoor",
-      "oversteken snelweg",
-      "afstand tot doorgang snelweg"
+      "oversteken spoor"
     ]
   }
 }

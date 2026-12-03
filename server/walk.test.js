@@ -1,7 +1,7 @@
 // Tests voor het looptijdmodel (server/walk.js), met een zelfgemaakte rivier en brug.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { prepareGeo, walkFeatures, predictMeters, walkEstimate, FEATURES, PASS_CAP_M } from './walk.js';
+import { prepareGeo, walkFeatures, predictMeters, walkEstimate, buildPathGrid, FEATURES, PASS_CAP_M } from './walk.js';
 import { haversine } from './geo.js';
 
 // Een rivier van zuid naar noord bij lengtegraad 5,30, met één brug in het midden (breedtegraad 51,69)
@@ -45,6 +45,19 @@ test('ver van elke doorgang: begrensd, zodat één rare plek het niet opblaast',
   const x = walkFeatures({ lat: 51.69, lon: 5.299 }, { lat: 51.69, lon: 5.301 }, lonely);
   assert.equal(x[2], 1);
   assert.equal(x[5], PASS_CAP_M);
+});
+
+test('padenkaart: hoe ver een punt van een weg of pad ligt', () => {
+  // Eén straat van west naar oost op breedtegraad 51,69
+  const net = { nodes: { 1: [51.69, 5.29], 2: [51.69, 5.31] }, ways: [{ n: [1, 2] }] };
+  const origin = { lat: 51.69, lon: 5.3 };
+  const g = prepareGeo({ pathGrid: buildPathGrid(net, origin) }, origin);
+  const onStreet = walkFeatures({ lat: 51.69, lon: 5.299 }, { lat: 51.69, lon: 5.301 }, g);
+  assert.ok(onStreet[7] < 1 && onStreet[8] < 1, 'op de straat: 0 m van een pad');
+  // Bestemming ±200 m ten noorden van de straat (midden in een groot gebouw)
+  const inside = walkFeatures({ lat: 51.69, lon: 5.299 }, { lat: 51.6918, lon: 5.301 }, g);
+  assert.ok(inside[7] > 150 && inside[7] < 230, `bestemming ±200 m van een pad, kreeg ${inside[7]}`);
+  assert.ok(inside[8] < 1);
 });
 
 test('voorspelling is nooit korter dan hemelsbreed', () => {

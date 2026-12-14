@@ -55,3 +55,4 @@ meting_lokaal,meting_utc,opgehaald_utc,dag,uur,minuut,locatie_id,locatie,vrij,ca
 2026-12-14T01:00,2026-12-14T00:00:06.000Z,2026-12-14T00:07:04.055Z,ma,1,0,f1807d7c-176c-44f2-8fbc-a09b18c5aa69,P+R Magistratenlaan ('s-Hertogenbosch),127,133,4.5,true,false
 2026-12-14T14:53,2026-12-14T13:53:49.000Z,2026-12-14T13:58:05.426Z,ma,14,53,f1807d7c-176c-44f2-8fbc-a09b18c5aa69,P+R Magistratenlaan ('s-Hertogenbosch),2,133,98.5,true,false
 2026-12-14T14:56,2026-12-14T13:56:47.000Z,2026-12-14T13:58:05.426Z,ma,14,56,695cef16-b614-4489-b32a-687aca22dd4e,P+R Mayweg ('s-Hertogenbosch),208,353,41.1,true,false
+2026-12-14T20:06,2026-12-14T19:06:03.000Z,2026-12-14T19:09:40.199Z,ma,20,6,f1807d7c-176c-44f2-8fbc-a09b18c5aa69,P+R Magistratenlaan ('s-Hertogenbosch),120,133,9.8,true,false

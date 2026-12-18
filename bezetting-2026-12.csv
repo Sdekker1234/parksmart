@@ -65,3 +65,4 @@ meting_lokaal,meting_utc,opgehaald_utc,dag,uur,minuut,locatie_id,locatie,vrij,ca
 2026-12-17T10:43,2026-12-17T09:43:13.000Z,2026-12-17T09:47:17.198Z,do,10,43,695cef16-b614-4489-b32a-687aca22dd4e,P+R Mayweg ('s-Hertogenbosch),237,353,32.9,true,false
 2026-12-17T11:28,2026-12-17T10:28:24.000Z,2026-12-17T10:29:29.498Z,do,11,28,695cef16-b614-4489-b32a-687aca22dd4e,P+R Mayweg ('s-Hertogenbosch),229,353,35.1,true,false
 2026-12-18T07:26,2026-12-18T06:26:15.000Z,2026-12-18T06:29:23.558Z,vr,7,26,695cef16-b614-4489-b32a-687aca22dd4e,P+R Mayweg ('s-Hertogenbosch),320,353,9.3,true,false
+2026-12-18T10:31,2026-12-18T09:31:40.000Z,2026-12-18T09:32:25.484Z,vr,10,31,695cef16-b614-4489-b32a-687aca22dd4e,P+R Mayweg ('s-Hertogenbosch),210,353,40.5,true,false
